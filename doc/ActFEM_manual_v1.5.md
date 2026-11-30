@@ -9,10 +9,10 @@
 	});
 </script>
 
-# Manual of ActFEM v1.5
+# Manual of ActFEM v1.5.1
 ## ACTIVE forward-inversion simulation code using FEM
 
-#### As of November 25, 2026
+#### As of November 30, 2026
 
 Takuto MINAMI
 tminami@port.kobe-u.ac.jp
@@ -524,7 +524,11 @@ The items are read in the following order. "Used by" shows the programs which us
 | 48 | `cond` | [condflag](#flag_condflag) = 0, repeated nvolume times | Conductivity [S/m] of each volume. | F |
 | 49 | `condfile` | [condflag](#flag_condflag) = 1 | Conductivity file (see [9](#Generation_of_resistivity_model)). | F |
 
-Mesh refinement: in the inner area, the element size at a horizontal distance r from an observatory (or a refinement point of a source) is given by sizein - (sizein - A) exp(-r² / 2σ²) for r ≤ 3σ, where A and σ are A_obs and sigma_obs (A_src and sigma_src for sources). The smallest value among all observatories and refinement points is used.
+Mesh refinement: in the inner area, the element size at a horizontal distance r from an observatory (or a refinement point of a source) is given by sizein - (sizein - A) exp(-r² / 2σ²) for r ≤ 3σ, where A and σ are A_obs and sigma_obs (A_src and sigma_src for sources). The smallest value among all observatories and refinement points is used. The refinement area (radius 3σ) of every observatory and refinement point must be inside the inner area, i.e., x − 3σ ≥ `west bound`, x + 3σ ≤ `east bound`, y − 3σ ≥ `south bound` and y + 3σ ≤ `north bound`; otherwise the mesh may be broken. 3dgeo.exe, meshgen1.exe and meshgen2.exe check this and stop with an error message that lists the points outside the inner area. In that case, widen the bounds or decrease `sigma_obs` / `sigma_src`.
+
+<img src="./images/v1.5_meshparam.png" width="95%"> <a id="fig_meshparam"></a>
+
+Figure. Schematic of the mesh parameters (not to scale). (a) Plan view: the inner area is given by `west bound` - `north bound`, and the outer boundary is at x = west bound - lenout and x = -(west bound - lenout) (symmetric about x = 0; the same for y). The element size is `sizein` in the inner area, decreases to `A_obs` at each observatory within about 3 × `sigma_obs`, and decreases to `A_src` around the refinement points placed along each source dipole at the interval `dlen_source` (radius 3 × `sigma_src`). Outside the inner area, the element size increases linearly to `sizebo` at the outer boundary. (b) Vertical section: the inner area spans from `downz in` to `upz in`, and the calculation domain spans from `zmin` to `zmax`; the element size increases from `sizein` to `sizebo` toward zmin and zmax. Note that `upz in` and `downz in` are effective only when the 3-D background mesh (`<header3d>.pos`, e.g., nakadake3d.pos made by meshgen2.exe) is given to gmsh by `-bgm` in the 3-D meshing (`gmsh -3 nakadake3d.geo -bgm nakadake3d.pos ...`), as in Joint_test/mesh_joint/ and mesh_light/; in Fwd_test/mesh_flat/meshgen.sh, `-bgm` is not used in `gmsh -3`, so `upz in` and `downz in` do not affect the 3-D mesh. (c) Element size along x through the observatory in (a).
 
 #### 7.1.3 Example <a id="sec7_1_3"></a>
 Fwd_test/active/active.ctl (forward modelling):
@@ -555,8 +559,8 @@ Frequency [Hz]     !33.d0
 Frequency [Hz]     !99.d0
 west bound         !-1.7
 east bound         !1.7
-south bound        !-1.5
-north bound        !1.5
+south bound        !-1.8
+north bound        !1.7
 lenout [km]        !50.0
 upz in [km]  (>0)  !1.3
 downz in [km](<0)  !-1.1
@@ -824,12 +828,13 @@ $ gmsh nakadake3d.msh
 Note that the conductivity files in Joint_test/structure/ (cond_G3.msh and cond_homo.msh) are tied to Joint_test/mesh_joint/nakadake3d.msh. If you change mesh_joint/aso.ctl and regenerate the mesh, regenerate the conductivity files as well (see [4.2](#sec4_2)).
 
 ### 8.3 How to adjust the mesh <a id="sec8_3"></a>
-The mesh is adjusted by editing the control file (aso.ctl). The main parameters are as follows (see [7.1.2](#sec7_1_2) for details).
+The mesh is adjusted by editing the control file (aso.ctl). The main parameters are as follows (see the [figure of the mesh parameters](#fig_meshparam) and [7.1.2](#sec7_1_2) for details).
 - **Calculation domain**: `west bound` - `north bound` give the inner (focus) area, `upz in` and `downz in` give its vertical range, and `lenout`, `zmax` and `zmin` give the outer boundary.
 - **Element size**: `sizein` (inner area) and `sizebo` (outer boundary). Smaller values give more elements.
 - **Refinement around observatories**: the element size becomes `A_obs` at each observatory and approaches `sizein` within a radius of about 3 × `sigma_obs`. All observatories used in the forward calculation and the inversion should be included in the mesh control file.
 - **Refinement points only for the mesh**: points which are not used as observatories can be added in the observatory list only for refinement. For example, Joint_test/mesh_joint/aso.ctl contains DUM and DM1 (100 m and 400 m below the origin), DM2 and DM3 (100 m below the ground surface to the west of the origin), and MT1 - MT4 (MT sites), in addition to the ACTIVE sites A01 - A04. The number of observatories (`# of observatory`) must be changed accordingly.
 - **Refinement along sources**: refinement points are placed along every dipole of each source with the interval `dlen_source`, and the element size becomes `A_src` there with the radius `sigma_src`. Polyline sources given by `File:` (see [7.2](#Source_definition)) are also refined along every dipole.
+- **Refinement areas and the inner area**: the refinement area (radius 3 × `sigma_obs` or 3 × `sigma_src`) of every observatory and refinement point must be inside the inner area (`west bound` - `north bound`). Otherwise meshgen1.exe stops with `!!! ERROR in mesh control file !!!` and lists the points outside; widen the bounds or decrease `sigma_obs` / `sigma_src` (see [7.1.2](#sec7_1_2)).
 
 After editing aso.ctl, run meshgen.sh again and compare the numbers of nodes and elements in log.txt. The difference between mesh_joint and mesh_light ([8.1](#sec8_1)) is an example of how the element size parameters change the size of the mesh.
 
@@ -919,17 +924,7 @@ $ ./view_slice.sh
 view_slice.sh runs slice.exe (src/src_post) to cut the slices out of the resistivity file and draws them with GMT (see the explanation at the beginning of view_slice.sh for the parameters of slices). By default, it draws the W-E (y = 0) and S-N (x = 0) vertical slices and the horizontal slice at z = 1.0 km for cond_G3.msh (see the figure in [4.2](#sec4_2)). To view another model, change `ID` and `condfile` in view_slice.sh.
 
 ## 10 Version notes <a id="Version_notes"></a>
-
-#### Version 1.5
-Nov 25, 2026: The manual is largely revised. The description of the control files for mesh generation and forward modelling ([7.1](#Control_files)) is updated to the current format (items, conditions, programs using each item, and an example), and the water level control file is described. The mesh generation tutorial ([8](#Mesh_generation_tutorial)) is rewritten for the current mesh folders (Fwd_test/mesh_flat/, Joint_test/mesh_joint/ and Joint_test/mesh_light/), and the generation of resistivity models ([9](#Generation_of_resistivity_model)) is rewritten for the current procedure with change_model2cond.exe. The inversion codes are integrated into src/src_inv_joint/ and the source folder tree ([5](#Source_folder_tree)) is updated. Anchors are added to all sections and subsections, the references to sections in the text are linked, and the contents list the subsections. The inversion control file is described ([7.3](#Inversion_control)), and the flags in the text (e.g., `icombine`) are linked to their descriptions.
-
-#### Version 1.4
-Nov 23, 2026: Polyline (multi-dipole) sources are now available for ACTIVE forward modelling, mesh generation and the joint inversion (ebfem_inv_joint.exe). Each source can be given either by start/end points (single dipole, conventional format) or by a source point file with `File:` (multiple dipoles connected in series, including closed loops) (see [7.2](#Source_definition)). A test for loop sources (Fwd_test/active_loop/) and its comparison script with the analytical solution (compana_loop.py) are added (see [3.5](#sec3_5)).
-
-May 30, 2026: Tipper inversion is now available jointly with ACTIVE (CSEM) and MT impedance inversions.
-
-#### Version 1.0
-Latest date for update is Sep 30, 2021. Forward and inversion simulation can be available.
+The version history of ActFEM and this manual is given in [RELEASE_NOTES.md](RELEASE_NOTES.md) (Japanese: [RELEASE_NOTES_ja.md](RELEASE_NOTES_ja.md)) in the same folder (doc/).
 
 ## 11 References <a id="References"></a>
 Minami, T., Utsugi, M., Utada, H., Kagiyama, T., & Inoue, H. (2018). Temporal variation in the resistivity structure of the first Nakadake crater, Aso volcano, Japan, during the magmatic eruptions from November 2014 to May 2015, as inferred by the ACTIVE electromagnetic monitoring system. *Earth, Planets and Space*, *70*(1), 1-10.

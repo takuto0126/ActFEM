@@ -38,7 +38,8 @@ $(target1) : $(objs1)
 	$(FC) -c $< -o $@
 
 clean:
-	rm -f *.o    ../solver/*.o    ../src_2D/*.o   ../src_3DMT/*.o
-	rm -f *.mod  ../solver/*.mod  ../src_2D/*.mod ../src_3DMT/*.mod
-	rm -f *.exe  ../solver/*.exe  ../src_2D/*.exe ../src_3DMT/*.exe
+#	rm -f *.o    ../solver/*.o    ../src_2D/*.o   ../src_3DMT/*.o  # commented out 2026.11.30 CC
+#	rm -f *.mod  ../solver/*.mod  ../src_2D/*.mod ../src_3DMT/*.mod  # commented out 2026.11.30 CC
+#	rm -f *.exe  ../solver/*.exe  ../src_2D/*.exe ../src_3DMT/*.exe  # commented out 2026.11.30 CC
+	for d in . $(VPATH); do rm -f $$d/*.o $$d/*.mod $$d/*.mod0 $$d/*.exe; done  # clean this folder and all VPATH folders 2026.11.30 CC
 

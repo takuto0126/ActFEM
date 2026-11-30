@@ -59,6 +59,7 @@ $(target6) : $(objs6)
 	$(FC) -c $(OPT0) $< -o $@
 
 clean:
-	rm -f *.o    ../src_mesh/*.o   ../solver/*.o  # ../src_inv is removed 2026.11.25 CC
-	rm -f *.mod *.mod0  ../src_mesh/*.mod  ../solver/*.mod  # ../src_inv is removed 2026.11.25 CC
-	rm -f *.exe  ../src_mesh/*.exe ../solver/*.exe  # ../src_inv is removed 2026.11.25 CC
+#	rm -f *.o    ../src_mesh/*.o   ../solver/*.o  # ../src_inv is removed 2026.11.25 CC  # commented out 2026.11.30 CC
+#	rm -f *.mod *.mod0  ../src_mesh/*.mod  ../solver/*.mod  # ../src_inv is removed 2026.11.25 CC  # commented out 2026.11.30 CC
+#	rm -f *.exe  ../src_mesh/*.exe ../solver/*.exe  # ../src_inv is removed 2026.11.25 CC  # commented out 2026.11.30 CC
+	for d in . $(VPATH); do rm -f $$d/*.o $$d/*.mod $$d/*.mod0 $$d/*.exe; done  # clean this folder and all VPATH folders 2026.11.30 CC

@@ -9,10 +9,10 @@
 	});
 </script>
 
-# ActFEM v1.5 マニュアル
+# ActFEM v1.5.1 マニュアル
 ## 有限要素法による ACTIVE 順計算・インバージョン コード
 
-#### 2026年11月25日 現在
+#### 2026年11月30日 現在
 
 南 拓人（Takuto MINAMI）
 tminami@port.kobe-u.ac.jp
@@ -526,7 +526,11 @@ $$\nabla \times \nabla \times \mathbf{E} + i\omega\mu\widehat{\sigma}\mathbf{E} 
 | 48 | `cond` | [condflag](#flag_condflag) = 0、nvolume 回 | 各ボリュームの電気伝導度 [S/m]。 | F |
 | 49 | `condfile` | [condflag](#flag_condflag) = 1 | 電気伝導度ファイル（[9](#Generation_of_resistivity_model) 参照）。 | F |
 
-メッシュの細分化：内側の領域では、観測点（または送信源の細分化点）からの水平距離 r の位置の要素サイズを、r ≤ 3σ の範囲で sizein − (sizein − A) exp(−r² / 2σ²) とします。A と σ は、観測点では A_obs と sigma_obs、送信源では A_src と sigma_src です。全観測点・全細分化点のうち最も小さい値が使われます。
+メッシュの細分化：内側の領域では、観測点（または送信源の細分化点）からの水平距離 r の位置の要素サイズを、r ≤ 3σ の範囲で sizein − (sizein − A) exp(−r² / 2σ²) とします。A と σ は、観測点では A_obs と sigma_obs、送信源では A_src と sigma_src です。全観測点・全細分化点のうち最も小さい値が使われます。各観測点・細分化点の細分化の範囲（半径 3σ）は、内側の領域に収まっている必要があります。すなわち、x − 3σ ≥ `west bound`、x + 3σ ≤ `east bound`、y − 3σ ≥ `south bound`、y + 3σ ≤ `north bound` です。はみ出すとメッシュがおかしくなることがあるため、3dgeo.exe、meshgen1.exe、meshgen2.exe はこれを確認し、はみ出した点を表示するエラーメッセージを出して停止します。その場合は、bound を広げるか、`sigma_obs` / `sigma_src` を小さくしてください。
+
+<img src="./images/v1.5_meshparam.png" width="95%"> <a id="fig_meshparam"></a>
+
+図. メッシュのパラメータの模式図（縮尺は正確ではない）。(a) 平面図：内側の領域は `west bound`〜`north bound` で与え、外側の境界は x = west bound − lenout と x = −(west bound − lenout)（x = 0 に対して対称。y も同様）。要素サイズは内側の領域では `sizein` で、各観測点の約 3 × `sigma_obs` 以内では観測点で `A_obs` になるまで小さくなる。送信源の各ダイポールに沿って間隔 `dlen_source` で置かれる細分化点のまわり（半径 3 × `sigma_src`）でも `A_src` まで小さくなる。内側の領域の外では、外側の境界の `sizebo` まで線形に大きくなる。(b) 鉛直断面：内側の領域は `downz in` から `upz in` まで、計算領域は `zmin` から `zmax` まで。要素サイズは zmin と zmax に向かって `sizein` から `sizebo` まで大きくなる。なお、`upz in` と `downz in` が効くのは、3次元メッシュの作成で3次元の背景メッシュ（`<header3d>.pos`。meshgen2.exe が作る nakadake3d.pos など）を `-bgm` で gmsh に与えたとき（`gmsh -3 nakadake3d.geo -bgm nakadake3d.pos ...`）だけである。Joint_test/mesh_joint/ と mesh_light/ では与えているが、Fwd_test/mesh_flat/meshgen.sh の `gmsh -3` では `-bgm` を使っていないため、`upz in` と `downz in` は3次元メッシュに影響しない。(c) (a) の観測点を通る x 方向の要素サイズの変化。
 
 #### 7.1.3 例 <a id="sec7_1_3"></a>
 Fwd_test/active/active.ctl（順計算）：
@@ -557,8 +561,8 @@ Frequency [Hz]     !33.d0
 Frequency [Hz]     !99.d0
 west bound         !-1.7
 east bound         !1.7
-south bound        !-1.5
-north bound        !1.5
+south bound        !-1.8
+north bound        !1.7
 lenout [km]        !50.0
 upz in [km]  (>0)  !1.3
 downz in [km](<0)  !-1.1
@@ -826,12 +830,13 @@ $ gmsh nakadake3d.msh
 なお、Joint_test/structure/ の電気伝導度ファイル（cond_G3.msh と cond_homo.msh）は、Joint_test/mesh_joint/nakadake3d.msh に対応しています。mesh_joint/aso.ctl を変更してメッシュを作り直した場合は、電気伝導度ファイルも作り直してください（[4.2](#sec4_2) 参照）。
 
 ### 8.3 メッシュの調整方法 <a id="sec8_3"></a>
-メッシュは制御ファイル（aso.ctl）を編集して調整します。主なパラメータは次のとおりです（詳しくは [7.1.2](#sec7_1_2) 参照）。
+メッシュは制御ファイル（aso.ctl）を編集して調整します。主なパラメータは次のとおりです（[メッシュのパラメータの図](#fig_meshparam) と、詳しくは [7.1.2](#sec7_1_2) 参照）。
 - **計算領域**：`west bound`〜`north bound` で内側の領域（細分化する領域）を、`upz in` と `downz in` でその鉛直方向の範囲を、`lenout`、`zmax`、`zmin` で外側の境界を指定します。
 - **要素サイズ**：`sizein`（内側の領域）と `sizebo`（外側の境界）。小さくすると要素が増えます。
 - **観測点のまわりの細分化**：要素サイズは各観測点で `A_obs` になり、半径約 3 × `sigma_obs` の範囲で `sizein` に近づきます。順計算とインバージョンで使う観測点は、すべてメッシュ制御ファイルに含めてください。
 - **メッシュのためだけの細分化点**：観測点として使わない点も、細分化のためだけに観測点のリストに加えられます。例えば Joint_test/mesh_joint/aso.ctl には、ACTIVE の観測点 A01〜A04 のほかに、DUM と DM1（原点の 100 m 下と 400 m 下）、DM2 と DM3（原点の西側の地表面下 100 m）、MT1〜MT4（MT の観測点）が含まれています。点を加えたら、観測点の数（`# of observatory`）も合わせて変えてください。
 - **送信源に沿った細分化**：各送信源のすべてのダイポールに沿って、間隔 `dlen_source` で細分化点が置かれ、そこで要素サイズが `A_src`（半径 `sigma_src`）になります。`File:` で与える折れ線送信源（[7.2](#Source_definition) 参照）も、すべてのダイポールに沿って細分化されます。
+- **細分化の範囲と内側の領域**：各観測点・細分化点の細分化の範囲（半径 3 × `sigma_obs` または 3 × `sigma_src`）は、内側の領域（`west bound`〜`north bound`）に収まっている必要があります。はみ出すと meshgen1.exe は `!!! ERROR in mesh control file !!!` と、はみ出した点を表示して停止します。bound を広げるか、`sigma_obs` / `sigma_src` を小さくしてください（[7.1.2](#sec7_1_2) 参照）。
 
 aso.ctl を編集したら meshgen.sh を再実行し、log.txt の節点数・要素数を比べてください。mesh_joint と mesh_light の違い（[8.1](#sec8_1)）は、要素サイズのパラメータでメッシュの規模がどう変わるかの例になっています。
 
@@ -921,17 +926,7 @@ $ ./view_slice.sh
 view_slice.sh は、slice.exe（src/src_post）で比抵抗ファイルから断面を切り出し、GMT で描画します（断面のパラメータは view_slice.sh の冒頭の説明を参照）。初期設定では、cond_G3.msh について東西（y = 0）と南北（x = 0）の鉛直断面と、z = 1.0 km の水平断面を描きます（[4.2](#sec4_2) の図を参照）。別のモデルを表示するには、view_slice.sh の `ID` と `condfile` を書き換えてください。
 
 ## 10 バージョン履歴 <a id="Version_notes"></a>
-
-#### Version 1.5
-2026年11月25日：マニュアルを大幅修正しました。メッシュ生成・順計算の制御ファイルの説明（[7.1](#Control_files)）を現在の形式に合わせて書き直し（項目、条件、各項目を使うプログラム、例）、水位制御ファイルの説明を追加しました。メッシュ生成チュートリアル（[8](#Mesh_generation_tutorial)）を、現在のメッシュフォルダ（Fwd_test/mesh_flat/、Joint_test/mesh_joint/、Joint_test/mesh_light/）に合わせて書き直し、比抵抗モデルの作成（[9](#Generation_of_resistivity_model)）を change_model2cond.exe による現在の手順に合わせて書き直しました。インバージョンコードを src/src_inv_joint/ に統合し、ソースフォルダ構成（[5](#Source_folder_tree)）を更新しました。すべての節・小節にアンカーを付け、本文中の節番号への参照をリンクにし、目次に小節を加えました。インバージョンの制御ファイルの説明（[7.3](#Inversion_control)）を加え、本文中のフラグ（`icombine` など）から説明の箇所へのリンクを付けました。
-
-#### Version 1.4
-2026年11月23日：ACTIVE 順計算、メッシュ生成、同時インバージョン（ebfem_inv_joint.exe）で、折れ線（複数ダイポール）送信源が利用可能になりました。各送信源は、始点・終点（単一ダイポール、従来形式）または `File:` による送信源点ファイル（閉ループを含む、直列につながった複数ダイポール）で指定できます（[7.2](#Source_definition) 参照）。ループ送信源のテスト（Fwd_test/active_loop/）と、解析解との比較スクリプト（compana_loop.py）を追加しました（[3.5](#sec3_5) 参照）。
-
-2026年5月30日：ACTIVE（CSEM）および MT インピーダンスとの同時インバージョンで、ティッパーインバージョンが利用可能になりました。
-
-#### Version 1.0
-最終更新日は2021年9月30日。順計算とインバージョンが利用可能です。
+ActFEM とこのマニュアルのバージョン履歴は、同じフォルダ（doc/）の [RELEASE_NOTES_ja.md](RELEASE_NOTES_ja.md)（英語版：[RELEASE_NOTES.md](RELEASE_NOTES.md)）に記載しています。
 
 ## 11 参考文献 <a id="References"></a>
 Minami, T., Utsugi, M., Utada, H., Kagiyama, T., & Inoue, H. (2018). Temporal variation in the resistivity structure of the first Nakadake crater, Aso volcano, Japan, during the magmatic eruptions from November 2014 to May 2015, as inferred by the ACTIVE electromagnetic monitoring system. *Earth, Planets and Space*, *70*(1), 1-10.

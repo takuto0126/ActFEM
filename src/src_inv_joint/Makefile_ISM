@@ -27,9 +27,10 @@ $(target1) : $(objs1)
 	$(FC) -c $< -o $@
 
 clean:
-	rm -f *.o  *.mod *.exe
-	# rm -f  ../src_inv/*.o ../src_inv/*.mod  ../src_inv/*.exe  # commented out 2026.11.25 CC (src_inv is removed)
+#	rm -f *.o  *.mod *.exe  # commented out 2026.11.30 CC
+#	# rm -f  ../src_inv/*.o ../src_inv/*.mod  ../src_inv/*.exe  # commented out 2026.11.25 CC (src_inv is removed)  # commented out 2026.11.30 CC
 	rm -f  ../src_mesh/*.o ../src_mesh/*.mod  ../src_mesh/*.exe
-	rm -f  ../solver/*.o ../solver/*.mod ../solver/*.exe
-	rm -f ../src_3DMT/*.o ../src_3DMT/*.mod ../src_3DMT/*.exe
-	rm -f ../src_2D/*.o ../src_2D/*.mod ../src_2D/*.exe
+#	rm -f  ../solver/*.o ../solver/*.mod ../solver/*.exe  # commented out 2026.11.30 CC
+#	rm -f ../src_3DMT/*.o ../src_3DMT/*.mod ../src_3DMT/*.exe  # commented out 2026.11.30 CC
+#	rm -f ../src_2D/*.o ../src_2D/*.mod ../src_2D/*.exe  # commented out 2026.11.30 CC
+	for d in . $(VPATH); do rm -f $$d/*.o $$d/*.mod $$d/*.mod0 $$d/*.exe; done  # clean this folder and all VPATH folders 2026.11.30 CC

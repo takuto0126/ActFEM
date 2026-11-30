@@ -651,6 +651,9 @@ write(*,'(a)') " ### CALOBSR START!! ###" ! 2021.09.29
  sigma_r(     1:nobs ) = sigma_obs
  sigma_r(nobs+1:nobsr) = sigma_src
 
+!#[3-2]## check that the refinement area (radius 3*sigma) is inside the inner area 2026.11.30 CC
+ call checksigmainbound(g_param,nobs,nobsr,xyz_r,sigma_r) ! 2026.11.30 CC
+
 !#[4]## set output
 allocate(g_param%xyz_r(3,nobsr),g_param%A_r(nobsr),g_param%sigma_r(nobsr))
 g_param%nobsr   = nobsr
@@ -674,6 +677,58 @@ write(*,'(a)') " ### CALOBSR END!! ###"
 
 return
 end subroutine
+
+!#################  subroutine checksigmainbound ########## 2026.11.30 CC
+! The element size around observatories and source points is refined          ! 2026.11.30 CC
+! within the radius of 3*sigma (m_horizontalresolution.f90). When this area    ! 2026.11.30 CC
+! goes out of the inner area (west/east/south/north bound), the mesh may be    ! 2026.11.30 CC
+! broken. In that case, stop with an error message.                            ! 2026.11.30 CC
+subroutine checksigmainbound(g_param,nobs,nobsr,xyz_r,sigma_r)                 ! 2026.11.30 CC
+implicit none                                                                  ! 2026.11.30 CC
+type(param_forward),intent(in) :: g_param                                      ! 2026.11.30 CC
+integer(4),         intent(in) :: nobs,nobsr                                   ! 2026.11.30 CC
+real(8),            intent(in) :: xyz_r(3,nobsr),sigma_r(nobsr)                ! 2026.11.30 CC
+real(8),            parameter  :: eps = 1.d-9 ! [km]                           ! 2026.11.30 CC
+real(8)    :: x1,x2,y1,y2,r3                                                   ! 2026.11.30 CC
+integer(4) :: i,nerr                                                           ! 2026.11.30 CC
+character(50) :: cname                                                         ! 2026.11.30 CC
+ x1 = g_param%xbound(2) ; x2 = g_param%xbound(3)                               ! 2026.11.30 CC
+ y1 = g_param%ybound(2) ; y2 = g_param%ybound(3)                               ! 2026.11.30 CC
+ nerr = 0                                                                      ! 2026.11.30 CC
+ do i=1,nobsr                                                                  ! 2026.11.30 CC
+  r3 = 3.d0*sigma_r(i)                                                         ! 2026.11.30 CC
+  if ( xyz_r(1,i) - r3 .lt. x1 - eps .or. xyz_r(1,i) + r3 .gt. x2 + eps .or. & ! 2026.11.30 CC
+     & xyz_r(2,i) - r3 .lt. y1 - eps .or. xyz_r(2,i) + r3 .gt. y2 + eps ) then ! 2026.11.30 CC
+   nerr = nerr + 1                                                             ! 2026.11.30 CC
+   if ( nerr .eq. 1 ) then                                                     ! 2026.11.30 CC
+    write(*,'(a)') ""                                                          ! 2026.11.30 CC
+    write(*,'(a)') " !!! ERROR in mesh control file !!!"                       ! 2026.11.30 CC
+    write(*,'(a)') " The refinement area (radius 3*sigma) of the following points goes out of the inner area" ! 2026.11.30 CC
+    write(*,'(a,f10.4,a,f10.4)') "   west  - east  bound [km]:",x1,"  -",x2 ! 2026.11.30 CC
+    write(*,'(a,f10.4,a,f10.4)') "   south - north bound [km]:",y1,"  -",y2 ! 2026.11.30 CC
+   end if                                                                      ! 2026.11.30 CC
+   if ( i .le. nobs ) then                                                     ! 2026.11.30 CC
+    cname = g_param%obsname(i)                                                 ! 2026.11.30 CC
+    write(*,'(a,a,a,2f10.4,a,f8.4,a,4f10.4,a)') "   obs ",trim(cname)," (x,y)=",xyz_r(1:2,i), & ! 2026.11.30 CC
+     & "  sigma_obs=",sigma_r(i),"  x-3s,x+3s,y-3s,y+3s=",xyz_r(1,i)-r3,xyz_r(1,i)+r3, & ! 2026.11.30 CC
+     & xyz_r(2,i)-r3,xyz_r(2,i)+r3," [km]"                                     ! 2026.11.30 CC
+   else                                                                        ! 2026.11.30 CC
+    write(*,'(a,2f10.4,a,f8.4,a,4f10.4,a)') "   source point (x,y)=",xyz_r(1:2,i), & ! 2026.11.30 CC
+     & "  sigma_src=",sigma_r(i),"  x-3s,x+3s,y-3s,y+3s=",xyz_r(1,i)-r3,xyz_r(1,i)+r3, & ! 2026.11.30 CC
+     & xyz_r(2,i)-r3,xyz_r(2,i)+r3," [km]"                                     ! 2026.11.30 CC
+   end if                                                                      ! 2026.11.30 CC
+  end if                                                                       ! 2026.11.30 CC
+ end do                                                                        ! 2026.11.30 CC
+ if ( nerr .gt. 0 ) then                                                       ! 2026.11.30 CC
+  write(*,'(a,i5,a)') " ",nerr," point(s) above may break the mesh."           ! 2026.11.30 CC
+  write(*,'(a)') " Please widen west/east/south/north bound, or decrease sigma_obs / sigma_src" ! 2026.11.30 CC
+  write(*,'(a)') " so that x-3*sigma >= west bound, x+3*sigma <= east bound,"  ! 2026.11.30 CC
+  write(*,'(a)') "         y-3*sigma >= south bound, y+3*sigma <= north bound." ! 2026.11.30 CC
+  stop 1                                                                       ! 2026.11.30 CC
+ end if                                                                        ! 2026.11.30 CC
+ write(*,'(a)') " checksigmainbound: refinement areas (3*sigma) are inside the inner area. OK" ! 2026.11.30 CC
+return                                                                         ! 2026.11.30 CC
+end subroutine checksigmainbound                                               ! 2026.11.30 CC
 !######################################################### Equidistant Cylindrical Projection (ECP)
 ! added on 2025.06.09
 subroutine ECPXY(lonlat,lonorigin,latorigin,xyout,angle)

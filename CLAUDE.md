@@ -19,7 +19,7 @@ Each subdirectory under `src/` has its own `Makefile`. Before compiling, source 
 source /opt/intel/oneapi/setvars.sh --force
 ```
 
-Build an executable by `cd`-ing into the relevant `src/` subdirectory and running `make`. Clean with `make clean`.
+Build an executable by `cd`-ing into the relevant `src/` subdirectory and running `make`. Clean with `make clean`, which removes `*.o *.mod *.mod0 *.exe` in that folder and in all folders listed in its `VPATH` (e.g. `src/common/`); stale objects left in shared folders can otherwise break the build of another folder.
 
 **Key executables and where to build them:**
 
@@ -83,6 +83,7 @@ Mesh generation uses `meshgen.sh` scripts in mesh directories (e.g., `Joint_test
 4. `gmsh -3 -string "Mesh.RandomSeed=1;" nakadake3d.geo -bgm nakadake3d.pos -format msh2` — 3D Gmsh tetrahedralization
 
 The gmsh random seed is fixed (`Mesh.RandomSeed=1`) in all `meshgen.sh` scripts so that the same control file always gives the same mesh; conductivity files (`cond_*.msh`) are tied to element numbering of a specific mesh.
+Mesh generation (3dgeo/meshgen1/meshgen2, via `calobsr` in `common/m_param.f90`) stops with an error when the refinement area (radius 3*sigma_obs / 3*sigma_src) of an observatory or source point goes outside the inner area (`west`/`east`/`south`/`north bound`) (`checksigmainbound`).
 5. `mkline.exe` — generates `lineinfo.dat` (edge information)
 6. `mkface.exe` — generates `faceinfo.dat` (face information; currently not read by any program, the inversion code generates face information internally)
 

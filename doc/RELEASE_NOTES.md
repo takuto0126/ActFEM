@@ -1,0 +1,19 @@
+# ActFEM Release Notes
+
+Version history of ActFEM and its manual. The section numbers refer to the manual ([ActFEM_manual_v1.5.md](ActFEM_manual_v1.5.md); Japanese: [ActFEM_manual_v1.5_ja.md](ActFEM_manual_v1.5_ja.md)). Japanese version of this file: [RELEASE_NOTES_ja.md](RELEASE_NOTES_ja.md).
+
+## Version 1.5.1
+Nov 30, 2026: Mesh generation now checks that the refinement area (radius 3 × `sigma_obs` or 3 × `sigma_src`) of every observatory and every refinement point of sources is inside the inner area (`west bound` - `north bound`). When a point is outside, 3dgeo.exe, meshgen1.exe and meshgen2.exe stop with `!!! ERROR in mesh control file !!!` and list the points outside the inner area; widen the bounds or decrease `sigma_obs` / `sigma_src` (see [7.1.2](ActFEM_manual_v1.5.md#sec7_1_2) and [8.3](ActFEM_manual_v1.5.md#sec8_3)). The check is done in the new subroutine `checksigmainbound` (src/common/m_param.f90). Accordingly, `south bound` in Fwd_test/mesh_flat/aso.ctl is changed from -1.7 to -1.8, and the bounds in Fwd_test/mesh_flat/aso_rotate.ctl are widened to ±2.1 km; please regenerate the mesh in Fwd_test/mesh_flat/ (meshgen.sh) before running the forward tests in Fwd_test/. The meshes in Joint_test/ (mesh_joint, mesh_light) are not changed. In the manual, a schematic of the mesh parameters is added ([7.1.2](ActFEM_manual_v1.5.md#sec7_1_2)), the condition above is described, the bounds of the example control file ([7.1.3](ActFEM_manual_v1.5.md#sec7_1_3)) are changed to satisfy the condition, and the version history is moved from the manual to this file.
+
+Nov 30, 2026: `make clean` in each source folder (src/*/Makefile*) now removes the build products (`*.o`, `*.mod`, `*.mod0`, `*.exe`) not only in the folder itself but also in all the folders in its `VPATH` (e.g., src/common/). Previously, object and module files left in the shared folders could be used by the build of another folder and cause errors such as `Error in opening the compiled module file`.
+
+## Version 1.5
+Nov 25, 2026: The manual is largely revised. The description of the control files for mesh generation and forward modelling ([7.1](ActFEM_manual_v1.5.md#Control_files)) is updated to the current format (items, conditions, programs using each item, and an example), and the water level control file is described. The mesh generation tutorial ([8](ActFEM_manual_v1.5.md#Mesh_generation_tutorial)) is rewritten for the current mesh folders (Fwd_test/mesh_flat/, Joint_test/mesh_joint/ and Joint_test/mesh_light/), and the generation of resistivity models ([9](ActFEM_manual_v1.5.md#Generation_of_resistivity_model)) is rewritten for the current procedure with change_model2cond.exe. The inversion codes are integrated into src/src_inv_joint/ and the source folder tree ([5](ActFEM_manual_v1.5.md#Source_folder_tree)) is updated. Anchors are added to all sections and subsections, the references to sections in the text are linked, and the contents list the subsections. The inversion control file is described ([7.3](ActFEM_manual_v1.5.md#Inversion_control)), and the flags in the text (e.g., `icombine`) are linked to their descriptions.
+
+## Version 1.4
+Nov 23, 2026: Polyline (multi-dipole) sources are now available for ACTIVE forward modelling, mesh generation and the joint inversion (ebfem_inv_joint.exe). Each source can be given either by start/end points (single dipole, conventional format) or by a source point file with `File:` (multiple dipoles connected in series, including closed loops) (see [7.2](ActFEM_manual_v1.5.md#Source_definition)). A test for loop sources (Fwd_test/active_loop/) and its comparison script with the analytical solution (compana_loop.py) are added (see [3.5](ActFEM_manual_v1.5.md#sec3_5)).
+
+May 30, 2026: Tipper inversion is now available jointly with ACTIVE (CSEM) and MT impedance inversions.
+
+## Version 1.0
+Latest date for update is Sep 30, 2021. Forward and inversion simulation can be available.

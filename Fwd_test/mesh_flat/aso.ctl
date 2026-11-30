@@ -31,7 +31,8 @@ Frequency [Hz]     !10.d0
 Frequency [Hz]     !100.d0
 west bound         !-1.8
 east bound         !1.7
-south bound        !-1.7
+## south bound: -1.7 -> -1.8 (3*sigma of MT3 and source points was outside) 2026.11.30 CC
+south bound        !-1.8
 north bound        !1.7
 lenout [km]        !10.0
 upz in [km]  (>0)  !1.0

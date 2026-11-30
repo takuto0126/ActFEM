@@ -23,6 +23,7 @@ $(ftarget) : $(fobjs)
 
 
 clean:
-	rm -f *.o
-	rm -f *.mod
-	rm -f *.exe
+#	rm -f *.o  # commented out 2026.11.30 CC
+#	rm -f *.mod  # commented out 2026.11.30 CC
+#	rm -f *.exe  # commented out 2026.11.30 CC
+	for d in . $(VPATH); do rm -f $$d/*.o $$d/*.mod $$d/*.mod0 $$d/*.exe; done  # clean this folder and all VPATH folders 2026.11.30 CC

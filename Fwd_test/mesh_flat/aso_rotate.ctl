@@ -29,10 +29,11 @@ header3d  (a50)    !nakadake3d
 Frequency [Hz]     !1.d0
 Frequency [Hz]     !10.d0
 Frequency [Hz]     !100.d0
-west bound         !-1.8
-east bound         !1.7
-south bound        !-1.7
-north bound        !1.7
+## west/east/south/north bound: widened to +-2.1 (3*sigma of sites and source points was outside) 2026.11.30 CC
+west bound         !-2.1
+east bound         !2.1
+south bound        !-2.1
+north bound        !2.1
 lenout [km]        !10.0
 upz in [km]  (>0)  !1.0
 downz in [km](<0)  !-1.5

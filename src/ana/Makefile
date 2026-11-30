@@ -24,6 +24,7 @@ $(ftarget) : $(fobjs)
 
 
 clean:
-	rm -f *.o
-	rm -f *.mod
-	rm -f *.exe
+#	rm -f *.o  # commented out 2026.11.30 CC
+#	rm -f *.mod  # commented out 2026.11.30 CC
+#	rm -f *.exe  # commented out 2026.11.30 CC
+	rm -f *.o *.mod *.mod0 *.exe  # 2026.11.30 CC

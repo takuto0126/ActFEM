@@ -107,16 +107,18 @@ $ ./meshgen.sh
 ```
 meshgen.sh は、まず ActFEM/src/src_mesh のソースを gfortran でコンパイルし、gmsh を使ってプログラムを実行します。gmsh が正しくインストールされていれば、ターミナルに次のような出力が表示されます。
 
-<img src="./images/v1.4_image1.png" width="50%">
+<img src="./images/v1.4_image1.png" width="50%"> <a id="fig3_1"></a>
+
+図3.1. Fwd_test/mesh_flat の meshgen.sh が正常に終了したときの表示。
 
 次に、gmsh ビューアでメッシュを確認してください。
 ```bash
 $ gmsh nakadake3d.msh
 ```
 
-<img src="./images/v1.4_image2.png" width="30%"> <img src="./images/v1.4_image3.png" width="27%"> <img src="./images/v1.4_image4.png" width="36%">
+<img src="./images/v1.4_image2.png" width="30%"> <img src="./images/v1.4_image3.png" width="27%"> <img src="./images/v1.4_image4.png" width="36%"> <a id="fig3_2"></a>
 
-図. Tools > Options > Mesh で「3D element faces」にチェックを入れると中央の図のように表示されます。「Tools > Visibility > Volume 2 を選択 > Apply」で陸側の要素のみが表示され、観測点付近の高解像度領域を確認できます。
+図3.2. Tools > Options > Mesh で「3D element faces」にチェックを入れると中央の図のように表示されます。「Tools > Visibility > Volume 2 を選択 > Apply」で陸側の要素のみが表示され、観測点付近の高解像度領域を確認できます。
 
 ### 3.2 Step 2: ACTIVE の解析解の準備 <a id="sec3_2"></a>
 順計算の精度を評価するため、順計算の前に解析解を用意しておきます。
@@ -127,7 +129,9 @@ $ run.sh
 ```
 デフォルトでは、run.sh は ifx で src/ana のソースをコンパイルします。run.sh が正常に終了すると、次のように表示されます。
 
-<img src="./images/v1.4_image5.png" width="52%">
+<img src="./images/v1.4_image5.png" width="52%"> <a id="fig3_3"></a>
+
+図3.3. Fwd_test/active_ana の run.sh（解析解の計算）が正常に終了したときの表示。
 
 ### 3.3 Step 3: ACTIVE 順計算 <a id="sec3_3"></a>
 メッシュを生成したら、ACTIVE と MT の順計算を実行できます。
@@ -138,7 +142,9 @@ $ ./run.sh
 ```
 ACTIVE 順計算が正常に終了すると、次のように表示されます。
 
-<img src="./images/v1.4_image6.png" width="43%">
+<img src="./images/v1.4_image6.png" width="43%"> <a id="fig3_4"></a>
+
+図3.4. ACTIVE 順計算が正常に終了したときの表示。
 
 ### 3.4 Step 4: ACTIVE 順計算結果と解析解の比較 <a id="sec3_4"></a>
 ACTIVE の計算が終わったら、Fwd_test/active_ana/result の解析解と比較して順計算の精度を確認できます。
@@ -148,11 +154,11 @@ Fwd_test/active/ で
 $ chmod +x compana.sh
 $ ./compana.sh
 ```
-以下の図が表示されれば、ACTIVE 順計算と解析解の計算はどちらも成功しています。
+以下の図（図3.5）が表示されれば、ACTIVE 順計算と解析解の計算はどちらも成功しています。
 
-<img src="./images/v1.4_image7.png" width="72%">
+<img src="./images/v1.4_image7.png" width="72%"> <a id="fig3_5"></a>
 
-図. シンボルは Fwd_test/active/ で計算した ACTIVE 応答、線は Fwd_test/active_ana/ で計算した解析解です。（上：振幅 [nT/A]、下：位相 [deg]）
+図3.5. シンボルは Fwd_test/active/ で計算した ACTIVE 応答、線は Fwd_test/active_ana/ で計算した解析解です。（上：振幅 [nT/A]、下：位相 [deg]）
 
 ### 3.5 Step 5: 折れ線（複数ダイポール）送信源による ACTIVE 順計算 <a id="sec3_5"></a>
 ActFEM では、複数のダイポールを直列につないだ送信ケーブル（ループや折れ曲がったケーブルなど）を扱えます。ケーブルの頂点は送信源点ファイルで与えます（[7.2](#Source_definition) 参照）。Fwd_test/active_loop/ には、閉ループの送信源 S1（S1.dat で与える19本のダイポール）と S2（S2.dat で与える13本のダイポール）が用意されています。メッシュは [Step 1](#sec3_1) のもの（Fwd_test/mesh_flat/）を使います。
@@ -195,7 +201,9 @@ $ ./run_homo.sh
 ```
 計算が成功すると、次のような出力が得られます。
 
-<img src="./images/v1.4_image8.png" width="63%">
+<img src="./images/v1.4_image8.png" width="63%"> <a id="fig3_6"></a>
+
+図3.6. 一様比抵抗構造での MT 順計算が成功したときの出力。
 
 ### 3.7 Step 7: MT 順計算の精度確認 <a id="sec3_7"></a>
 計算が終わったら、MT 計算の結果を確認してください。
@@ -204,9 +212,11 @@ $ chmod +x plot_rho.sh
 $ ./plot_rho.sh
 ```
 
-<img src="./images/v1.4_image9.png" width="56%">
+<img src="./images/v1.4_image9.png" width="56%"> <a id="fig3_7"></a>
 
-図のとおり、ActFEM の MT 計算は 1〜100 Hz の周波数範囲で、見かけ比抵抗 100 Ohm.m・位相 45 度を数値誤差 1% 未満で再現できています。
+図3.7. plot_rho.sh で描いた MT 見かけ比抵抗と位相（一様比抵抗構造）。
+
+図3.7 のとおり、ActFEM の MT 計算は 1〜100 Hz の周波数範囲で、見かけ比抵抗 100 Ohm.m・位相 45 度を数値誤差 1% 未満で再現できています。
 
 ### 3.8 Step 8: 水平方向に不均質な構造での MT 順計算（MPI なし） <a id="sec3_8"></a>
 MT 順計算ではティッパーも計算できます。水平方向に不均質な構造でその動作を確認できます。まず不均質構造を作成します。ActFEM/Fwd_test/MTfwd_test/ で
@@ -216,7 +226,9 @@ $ ./change_model2cond.sh
 ```
 次のような出力とともに **cond_lateral.msh** が生成されます。
 
-<img src="./images/v1.4_image10.png" width="64%">
+<img src="./images/v1.4_image10.png" width="64%"> <a id="fig3_8"></a>
+
+図3.8. cond_lateral.msh を作成したときの出力。
 
 生成された比抵抗構造を確認するには、以下のコマンドを実行します。
 ```bash
@@ -224,7 +236,9 @@ $ chmod +x view_slcie.sh
 $ view_slcie.sh
 ```
 
-<img src="./images/v1.4_image11.png" width="59%">
+<img src="./images/v1.4_image11.png" width="59%"> <a id="fig3_9"></a>
+
+図3.9. view_slcie.sh で描いた cond_lateral.msh の比抵抗構造の断面。
 
 東西・南北断面に見られるように、生成された比抵抗構造は x=0 を境に、西側の 10 Ohm.m から東側の 100 Ohm.m へと水平方向に不連続に変化しています。
 
@@ -239,9 +253,11 @@ $ chmod +x plot_tip.sh
 $ ./plot_tip.sh
 ```
 
-<img src="./images/v1.4_image12.png" width="51%">
+<img src="./images/v1.4_image12.png" width="51%"> <a id="fig3_10"></a>
 
-図のとおり、西側の比抵抗が低いため、インダクションベクトルの実部は西を向いています。
+図3.10. plot_tip.sh で描いたインダクションベクトル。
+
+図3.10 のとおり、西側の比抵抗が低いため、インダクションベクトルの実部は西を向いています。
 
 ### 3.9 Step 9: MPI + OpenMP による MT 順計算 <a id="sec3_9"></a>
 現在、MPI で並列化されているのは MT 順計算のみです。Fwd_test/MTfwd_test と同じ計算を、Fwd_test/MTfwd_test_mpi/ で MPI を使って実行できます。
@@ -252,7 +268,9 @@ $ ./run_homo.sh
 ```
 計算が成功すると、次のような出力が得られます。
 
-<img src="./images/v1.4_image13.png" width="55%">
+<img src="./images/v1.4_image13.png" width="55%"> <a id="fig3_11"></a>
+
+図3.11. MPI + OpenMP による MT 順計算が成功したときの出力。
 
 ip=1（ノード1）が freq=3.0Hz を、ip=3（ノード3）が freq=30Hz を計算している、というように、周波数ごとの計算が各 MPI プロセスに割り当てられます。そのため、シリアル版よりも大幅に高速です。MTfwd_test/result_homo/ と MTfwd_test_mpi/result_homo/ の結果が一致することを確認してください。
 
@@ -271,9 +289,9 @@ $ ./meshgen.sh
 $ gmth nakadake3d.msh
 ```
 
-<img src="./images/v1.4_image14.png" width="34%"> <img src="./images/v1.4_image15.png" width="36%">
+<img src="./images/v1.4_image14.png" width="34%"> <img src="./images/v1.4_image15.png" width="36%"> <a id="fig4_1"></a>
 
-図. 阿蘇火山（九州中部）中岳第一火口周辺の四面体メッシュ。
+図4.1. 阿蘇火山（九州中部）中岳第一火口周辺の四面体メッシュ。
 
 ### 4.2 Step 2: 真の比抵抗構造の準備 <a id="sec4_2"></a>
 インバージョンのチュートリアルでは、目標とする比抵抗構造を仮定する必要があります。ActFEM では ActFEM/Joint_test/structure に次の目標構造を用意しています。
@@ -282,16 +300,18 @@ $ cd ActFEM/Joint_test/structure
 $ ./cond_G3.sh
 $ ./cond_homo.sh
 ```
-成功すると **cond_G3.msh** と **cond_homo.msh** が生成されます。cond_G3.msh は下図の目標構造、cond_homo.msh は以下のインバージョンで初期モデルおよび参照モデルとして使う一様構造です。cond_\*.msh は元の mesh_joint/nakadake3d.msh と一対一に対応している点に注意してください。mesh_joint/nakadake3d.msh を更新した場合は、cond_G3.msh と cond_homo.msh も作り直してください。
+成功すると **cond_G3.msh** と **cond_homo.msh** が生成されます。cond_G3.msh は図4.2 の目標構造、cond_homo.msh は以下のインバージョンで初期モデルおよび参照モデルとして使う一様構造です。cond_\*.msh は元の mesh_joint/nakadake3d.msh と一対一に対応している点に注意してください。mesh_joint/nakadake3d.msh を更新した場合は、cond_G3.msh と cond_homo.msh も作り直してください。
 
 cond_G3.msh の異常体は次のコマンドで確認できます。
 ```bash
 $ ./view_slice.sh
 ```
 
-<img src="./images/v1.4_image16.png" width="79%">
+<img src="./images/v1.4_image16.png" width="79%"> <a id="fig4_2"></a>
 
-図のとおり、異常体は火口底の直下に広がる直方体です。
+図4.2. view_slice.sh で描いた真の比抵抗構造（cond_G3.msh）の断面。
+
+図4.2 のとおり、異常体は火口底の直下に広がる直方体です。
 
 ### 4.3 Step 3: インバージョン用 ACTIVE サンプルデータの作成 <a id="sec4_3"></a>
 真のモデルができたので、順計算によってインバージョン用のサンプルデータを作成します。まず ACTIVE データを次のように用意します。
@@ -371,7 +391,9 @@ $ ./view_slice.sh 06
 ```
 ここで 06 は、収束したモデル model06 を表示することを意味します。
 
-<img src="./images/v1.5_inv_act_rms.png" width="28%"> <img src="./images/v1.5_inv_act_model06.png" width="66%">
+<img src="./images/v1.5_inv_act_rms.png" width="28%"> <img src="./images/v1.5_inv_act_model06.png" width="66%"> <a id="fig4_3"></a>
+
+図4.3. Joint_test/inv_act の結果。左：plot_rms.sh で描いた正規化 RMS ミスフィットなどの反復ごとの変化。右：`./view_slice.sh 06` で描いた最終モデル（model06）の断面。
 
 #### Joint_test/inv_mt/ の結果
 ```bash
@@ -379,7 +401,9 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 06
 ```
 
-<img src="./images/v1.5_inv_mt_rms.png" width="31%"> <img src="./images/v1.5_inv_mt_model06.png" width="63%">
+<img src="./images/v1.5_inv_mt_rms.png" width="31%"> <img src="./images/v1.5_inv_mt_model06.png" width="63%"> <a id="fig4_4"></a>
+
+図4.4. Joint_test/inv_mt の結果。左：plot_rms.sh で描いた正規化 RMS ミスフィットなどの反復ごとの変化。右：`./view_slice.sh 06` で描いた最終モデル（model06）の断面。
 
 #### Joint_test/inv_joint/ の結果
 ```bash
@@ -387,7 +411,9 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 06
 ```
 
-<img src="./images/v1.5_inv_joint_rms.png" width="30%"> <img src="./images/v1.5_inv_joint_model06.png" width="64%">
+<img src="./images/v1.5_inv_joint_rms.png" width="30%"> <img src="./images/v1.5_inv_joint_model06.png" width="64%"> <a id="fig4_5"></a>
+
+図4.5. Joint_test/inv_joint の結果。左：plot_rms.sh で描いた正規化 RMS ミスフィットなどの反復ごとの変化。右：`./view_slice.sh 06` で描いた最終モデル（model06）の断面。
 
 > **以下は [icombine](#flag_icombine) = -1 の結果です。この設定では、インバージョンで内側・外側のモデルパラメータ化を使用できます。詳細は 7.3 節の [`icombine`](#flag_icombine) を参照してください。**
 
@@ -397,7 +423,9 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 06
 ```
 
-<img src="./images/v1.5_inv_act_icomb_1_rms.png" width="28%"> <img src="./images/v1.5_inv_act_icomb_1_model06.png" width="66%">
+<img src="./images/v1.5_inv_act_icomb_1_rms.png" width="28%"> <img src="./images/v1.5_inv_act_icomb_1_model06.png" width="66%"> <a id="fig4_6"></a>
+
+図4.6. Joint_test/inv_act_icomb-1 の結果。左：plot_rms.sh で描いた正規化 RMS ミスフィットなどの反復ごとの変化。右：`./view_slice.sh 06` で描いた最終モデル（model06）の断面。
 
 #### Joint_test/inv_mt_icomb-1 の結果
 ```bash
@@ -405,7 +433,9 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 06
 ```
 
-<img src="./images/v1.5_inv_mt_icomb_1_rms.png" width="31%"> <img src="./images/v1.5_inv_mt_icomb_1_model06.png" width="63%">
+<img src="./images/v1.5_inv_mt_icomb_1_rms.png" width="31%"> <img src="./images/v1.5_inv_mt_icomb_1_model06.png" width="63%"> <a id="fig4_7"></a>
+
+図4.7. Joint_test/inv_mt_icomb-1 の結果。左：plot_rms.sh で描いた正規化 RMS ミスフィットなどの反復ごとの変化。右：`./view_slice.sh 06` で描いた最終モデル（model06）の断面。
 
 #### Joint_test/inv_joint_icomb-1 の結果
 ```bash
@@ -413,14 +443,16 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 05
 ```
 
-<img src="./images/v1.5_inv_joint_icomb_1_rms.png" width="29%"> <img src="./images/v1.5_inv_joint_icomb_1_model05.png" width="66%">
+<img src="./images/v1.5_inv_joint_icomb_1_rms.png" width="29%"> <img src="./images/v1.5_inv_joint_icomb_1_model05.png" width="66%"> <a id="fig4_8"></a>
+
+図4.8. Joint_test/inv_joint_icomb-1 の結果。左：plot_rms.sh で描いた正規化 RMS ミスフィットなどの反復ごとの変化。右：`./view_slice.sh 05` で描いた最終モデル（model05）の断面。
 
 #### Joint_test/inv_mt_tip の結果
 9つの観測点（MT1〜MT9）の MT インピーダンスとティッパーを同時にインバージョンします。誤差の下限はインピーダンス（[`MT errfloor SSQ*`](#flag_errfloor_mt)）、ティッパー（[`errorfloor`](#flag_errfloor_tip)）ともに 0.1 で、トレードオフパラメータは 100 から始め、正規化ミスフィットが目標値（[`final rms`](#flag_final_rms)）より大きいまま前回からの減少が 10% 未満になると、10^-1 倍（[`factor(10^factor)`](#flag_factor) = -1.0）します。5回目の反復で、どちらの正規化 RMS ミスフィットも 1 を下回ります（MT：4.13 → 0.49、ティッパー：5.34 → 0.76）。ティッパーの誤差の下限を小さくする（例：0.01）と、ティッパーのミスフィットが増加してインバージョンが止まります。
 
-<img src="./images/v1.5_inv_mt_tip_rms.png" width="33%"> <img src="./images/v1.5_inv_mt_tip_model05.png" width="62%">
+<img src="./images/v1.5_inv_mt_tip_rms.png" width="33%"> <img src="./images/v1.5_inv_mt_tip_model05.png" width="62%"> <a id="fig4_9"></a>
 
-図. 左：plot_rms.sh で描いた MT インピーダンス（赤）とティッパー（緑）の正規化 RMS ミスフィット、トレードオフパラメータ（黒）、モデルの粗さ（赤）。右：`./view_slice.sh 05` で描いた最終モデル（model05）の鉛直断面（東西・南北）と水平断面（z = 0.75 km）。緑の丸は MT 観測点。
+図4.9. 左：plot_rms.sh で描いた MT インピーダンス（赤）とティッパー（緑）の正規化 RMS ミスフィット、トレードオフパラメータ（黒）、モデルの粗さ（赤）。右：`./view_slice.sh 05` で描いた最終モデル（model05）の鉛直断面（東西・南北）と水平断面（z = 0.75 km）。緑の丸は MT 観測点。
 
 ## 5 ソースフォルダ構成 <a id="Source_folder_tree"></a>
 
@@ -499,8 +531,8 @@ $$\nabla \times \nabla \times \mathbf{E} + i\omega\mu\widehat{\sigma}\mathbf{E} 
 | 18 | `Frequency [Hz]` | nfreq 回 | 周波数 [Hz]。 | F |
 | 19-22 | `west bound`、`east bound`、`south bound`、`north bound` | | 内側の領域（細分化する領域）の西端・東端の x と、南端・北端の y [km]。 | M（[ixyflg](#flag_ixyflg) = 1 のとき F も） |
 | 23 | `lenout [km]` | | 内側の領域から外側の境界までの水平距離 [km]。外側の境界は x = west bound − lenout と x = −(west bound − lenout)（y も同様）。 | M |
-| 24 | `upz in [km]` | | 内側の領域の上端の z [km]。 | M |
-| 25 | `downz in [km]` | | 内側の領域の下端の z [km]。 | M |
+| 24 | `upz in [km]` | | 内側の領域の上端の z [km]。地形がある場合は海抜の標高（地形に沿わない一定値）。[図7.1](#fig_meshparam) 参照。 | M |
+| 25 | `downz in [km]` | | 内側の領域の下端の z [km]。地形がある場合は海抜の標高（地形に沿わない一定値）。 | M |
 | 26 | `zmax [km]` | | 計算領域の上端（空気中）の z [km]。 | M |
 | 27 | `zmin [km]` | | 計算領域の下端の z [km]。 | M |
 | 28 | `sizein [km]` | | 内側の領域の要素サイズ [km]。 | M |
@@ -528,9 +560,17 @@ $$\nabla \times \nabla \times \mathbf{E} + i\omega\mu\widehat{\sigma}\mathbf{E} 
 
 メッシュの細分化：内側の領域では、観測点（または送信源の細分化点）からの水平距離 r の位置の要素サイズを、r ≤ 3σ の範囲で sizein − (sizein − A) exp(−r² / 2σ²) とします。A と σ は、観測点では A_obs と sigma_obs、送信源では A_src と sigma_src です。全観測点・全細分化点のうち最も小さい値が使われます。各観測点・細分化点の細分化の範囲（半径 3σ）は、内側の領域に収まっている必要があります。すなわち、x − 3σ ≥ `west bound`、x + 3σ ≤ `east bound`、y − 3σ ≥ `south bound`、y + 3σ ≤ `north bound` です。はみ出すとメッシュがおかしくなることがあるため、3dgeo.exe、meshgen1.exe、meshgen2.exe はこれを確認し、はみ出した点を表示するエラーメッセージを出して停止します。その場合は、bound を広げるか、`sigma_obs` / `sigma_src` を小さくしてください。
 
+鉛直方向の要素サイズ（地形がある場合）：`upz in` と `downz in` は、meshgen2.exe が作る3次元の背景メッシュ（`<header3d>.pos`）だけで使われ（src_mesh/outbgmesh3d.f90、m_horizontalresolution.f90 の value_3d_r）、3次元メッシュの作成でこれを `-bgm` で gmsh に与えたとき（`gmsh -3 nakadake3d.geo -bgm nakadake3d.pos ...`）だけ効きます。Joint_test/mesh_joint/ と mesh_light/ では与えていますが、Fwd_test/mesh_flat/meshgen.sh の `gmsh -3` では `-bgm` を使っていないため、`upz in` と `downz in` は3次元メッシュに影響しません。
+- **海面を基準とする**：`zmax`、`zmin`、`upz in`、`downz in` は、地形ファイルと同じく海面（z = 0）からの標高 [km] です（[図7.1](#fig_meshparam)(c) の矢印）。2025.07.16 以降、原点の標高（zorigin）は足されません（common/calzobsr.f90）。内側の領域は、地形に沿わない平らな直方体（`west bound`〜`east bound`、`south bound`〜`north bound`、`downz in`〜`upz in`）です。
+- **箱の中と外**：箱の中では要素サイズは `sizein` で、観測点と送信源の細分化点のまわりでは、地表面の高さを足した位置からの3次元距離 r に対して、r ≤ 3σ で sizein − (sizein − A) exp(−r² / 2σ²) まで小さくなります。箱の外は `sizebo` で、細分化の範囲（半径 3σ の球）も箱の境界で打ち切られます。観測点の標高が `upz in` より高いか `downz in` より低いと、その観測点のまわりの3次元の細分化は効きません。
+- **背景メッシュでは箱の上下でサイズが急に変わる**：背景メッシュの z の格子線は `zmin` − 20、`downz in`、`upz in`、`zmax` + 20 と、各観測点の z ± (0.1〜2.5)σ です。gmsh はその間を線形に補間するため、指定値は `upz in`（`downz in`）とその外側の次の格子線の間の1区間で `sizein` から `sizebo` に変わります。例えば Joint_test/mesh_joint（upz in = 1.4 km、downz in = 0.3 km）では、原点の上で z = 1.400 km の 0.045 km から z = 1.474 km の 3.0 km に、z = 0.300 km の 0.084 km から z = 0.143 km の 3.0 km に変わります。
+- **実際のメッシュでは滑らかに変わる**：上の値は gmsh に与える指定値（.pos の内容）です。gmsh は隣り合う要素のサイズを急に変えないようにメッシュを作るため、実際の3次元メッシュでは、`upz in` の上と `downz in` の下で要素サイズは滑らかに大きくなります。Joint_test/mesh_joint の内側の領域では、四面体の辺の長さ（中央値）は z = 1.0〜1.4 km で約 0.02 km、1.4〜1.8 km で約 0.11 km、1.8〜3 km で約 0.39 km、3〜25 km で約 1.1 km です。
+- **地表の三角形は z によらない**：地表面の2次元メッシュ（meshgen1.exe が作る `<header2d>.pos`）は水平位置だけで決まり（value_r）、高さによらず `sizein` 以下です。地表が `upz in` より高い所（または `downz in` より低い所）では、地表の三角形は細かいまま、そのすぐ上下の体積要素が大きくなります。Joint_test/mesh_joint では、標高 1.4 km を超える内側の領域の地表付近（地表から ±0.2 km）の四面体の辺の長さ（中央値）は約 0.1 km で、1.4 km 以下の所（約 0.02 km）より大きくなっています。
+- **目安**：`upz in` は内側の領域の最も高い地表に上空で細かくしたい厚さを足した値、`downz in` は最も低い地表から地下で細かくしたい深さを引いた値にします。地形がない場合（z = 0 の平らな地表）は、`upz in` > 0、`downz in` < 0 とします。
+
 <img src="./images/v1.5_meshparam.png" width="95%"> <a id="fig_meshparam"></a>
 
-図. メッシュのパラメータの模式図（縮尺は正確ではない）。(a) 平面図：内側の領域は `west bound`〜`north bound` で与え、外側の境界は x = west bound − lenout と x = −(west bound − lenout)（x = 0 に対して対称。y も同様）。要素サイズは内側の領域では `sizein` で、各観測点の約 3 × `sigma_obs` 以内では観測点で `A_obs` になるまで小さくなる。送信源の各ダイポールに沿って間隔 `dlen_source` で置かれる細分化点のまわり（半径 3 × `sigma_src`）でも `A_src` まで小さくなる。内側の領域の外では、外側の境界の `sizebo` まで線形に大きくなる。(b) 鉛直断面：内側の領域は `downz in` から `upz in` まで、計算領域は `zmin` から `zmax` まで。要素サイズは zmin と zmax に向かって `sizein` から `sizebo` まで大きくなる。なお、`upz in` と `downz in` が効くのは、3次元メッシュの作成で3次元の背景メッシュ（`<header3d>.pos`。meshgen2.exe が作る nakadake3d.pos など）を `-bgm` で gmsh に与えたとき（`gmsh -3 nakadake3d.geo -bgm nakadake3d.pos ...`）だけである。Joint_test/mesh_joint/ と mesh_light/ では与えているが、Fwd_test/mesh_flat/meshgen.sh の `gmsh -3` では `-bgm` を使っていないため、`upz in` と `downz in` は3次元メッシュに影響しない。(c) (a) の観測点を通る x 方向の要素サイズの変化。
+図7.1. メッシュのパラメータの模式図（縮尺は正確ではない）。(b) と (d) は gmsh に与える背景メッシュ（.pos）の指定値で、実際のメッシュの要素サイズではない（実際には gmsh により滑らかに変わる）。(a) 平面図：内側の領域（青）は `west bound`〜`north bound`、外側の境界は x = west bound − lenout と x = −(west bound − lenout)（y も同様）。赤の三角は観測点、赤の破線の円は半径 3 × `sigma_obs` の細分化の範囲。緑の線は送信源で、間隔 `dlen_source` の細分化点のまわり（緑の破線の円、半径 3 × `sigma_src`）で `A_src` まで小さくなる。点線は (c) の断面の位置。(b) 観測点を通る x 方向の要素サイズ。内側の領域の外では外側の境界の `sizebo` まで線形に大きくなる。(c) 観測点を通る鉛直断面（x-z）。青い箱（`downz in`〜`upz in`）の中は `sizein`、外は `sizebo`。紺の矢印は、`zmax`、`zmin`、`upz in`、`downz in` が海面（z = 0、紺の破線）からの標高であることを示す。細分化の範囲は箱の境界で打ち切られ（赤の塗り）、`upz in` より高い観測点（白抜きの三角）では3次元の細分化が効かない。地表の三角形は高さによらず `sizein` 以下。オレンジの帯は .pos でサイズが急に変わる区間。(d) 観測点を通る鉛直線に沿った要素サイズ。作図スクリプト：images/v1.5_meshparam.sh（GMT 6）。
 
 #### 7.1.3 例 <a id="sec7_1_3"></a>
 Fwd_test/active/active.ctl（順計算）：
@@ -701,9 +741,9 @@ EOF
 | 27 | `ioutlevel` <a id="flag_ioutlevel"></a> | | 0：通常の出力、1：ヤコビアンも出力する。 |
 | 28 | `final rms` <a id="flag_final_rms"></a> | | 収束とみなす正規化 RMS ミスフィット。 |
 
-<img src="./images/v1.5_icombine.png" width="95%">
+<img src="./images/v1.5_icombine.png" width="95%"> <a id="fig7_2"></a>
 
-図. [`icombine`](#flag_icombine) ごとのモデルのパラメータ化の模式図（平面図）。線は #25 で与えるブロックの境界で、色1つが1つのモデルパラメータを表す。icombine = 1 と 2 では、最も外側のブロック（橙／灰色）を1つのモデルパラメータにまとめ、推定する（1）か初期モデルの値に固定する（2）。icombine = -1 では、内側の領域（青枠、#26）の中の要素は細かい内側のブロックに、それ以外の要素は #25 のブロックに属する。鉛直（z）方向も同様で、icombine = 1 と 2 では最上層と最下層のブロックも外側のブロックになる。
+図7.2. [`icombine`](#flag_icombine) ごとのモデルのパラメータ化の模式図（平面図）。線は #25 で与えるブロックの境界で、色1つが1つのモデルパラメータを表す。icombine = 1 と 2 では、最も外側のブロック（橙／灰色）を1つのモデルパラメータにまとめ、推定する（1）か初期モデルの値に固定する（2）。icombine = -1 では、内側の領域（青枠、#26）の中の要素は細かい内側のブロックに、それ以外の要素は #25 のブロックに属する。鉛直（z）方向も同様で、icombine = 1 と 2 では最上層と最下層のブロックも外側のブロックになる。
 
 #### 7.3.3 データファイル <a id="sec7_3_3"></a>
 データファイルは、Joint_test/fwd_active/ と Joint_test/fwd_3DMT/ のスクリプトで作成します（[4.3](#sec4_3)、[4.4](#sec4_4) 参照）。各行が1つの周波数に対応します（順計算の制御ファイルの周波数の順）。
@@ -830,8 +870,8 @@ $ gmsh nakadake3d.msh
 なお、Joint_test/structure/ の電気伝導度ファイル（cond_G3.msh と cond_homo.msh）は、Joint_test/mesh_joint/nakadake3d.msh に対応しています。mesh_joint/aso.ctl を変更してメッシュを作り直した場合は、電気伝導度ファイルも作り直してください（[4.2](#sec4_2) 参照）。
 
 ### 8.3 メッシュの調整方法 <a id="sec8_3"></a>
-メッシュは制御ファイル（aso.ctl）を編集して調整します。主なパラメータは次のとおりです（[メッシュのパラメータの図](#fig_meshparam) と、詳しくは [7.1.2](#sec7_1_2) 参照）。
-- **計算領域**：`west bound`〜`north bound` で内側の領域（細分化する領域）を、`upz in` と `downz in` でその鉛直方向の範囲を、`lenout`、`zmax`、`zmin` で外側の境界を指定します。
+メッシュは制御ファイル（aso.ctl）を編集して調整します。主なパラメータは次のとおりです（[図7.1](#fig_meshparam) と、詳しくは [7.1.2](#sec7_1_2) 参照）。
+- **計算領域**：`west bound`〜`north bound` で内側の領域（細分化する領域）を、`upz in` と `downz in` でその鉛直方向の範囲（海抜の標高。地形に沿わない。[図7.1](#fig_meshparam) 参照）を、`lenout`、`zmax`、`zmin` で外側の境界を指定します。
 - **要素サイズ**：`sizein`（内側の領域）と `sizebo`（外側の境界）。小さくすると要素が増えます。
 - **観測点のまわりの細分化**：要素サイズは各観測点で `A_obs` になり、半径約 3 × `sigma_obs` の範囲で `sizein` に近づきます。順計算とインバージョンで使う観測点は、すべてメッシュ制御ファイルに含めてください。
 - **メッシュのためだけの細分化点**：観測点として使わない点も、細分化のためだけに観測点のリストに加えられます。例えば Joint_test/mesh_joint/aso.ctl には、ACTIVE の観測点 A01〜A04 のほかに、DUM と DM1（原点の 100 m 下と 400 m 下）、DM2 と DM3（原点の西側の地表面下 100 m）、MT1〜MT4（MT の観測点）が含まれています。点を加えたら、観測点の数（`# of observatory`）も合わせて変えてください。
@@ -976,9 +1016,11 @@ $$\mathbf{A}_{e}=\sum_{j = 1}^{6}{\mathbf{w}_{j}{\lbrack Al\rbrack}_{j}} \cdot \
 
 $$\mathbf{w}_{j} = \mathbf{w}_{kl} = \lambda_{k}\nabla\lambda_{l} - \lambda_{l}\nabla\lambda_{k}$$
 
-であり、$\lambda_{k}$ は節点基底関数です。j と k, l の対応関係を下図と表に示します。
+であり、$\lambda_{k}$ は節点基底関数です。j と k, l の対応関係を図A1 と表A1 に示します。
 
-<img src="./images/v1.4_image41.png" width="55%">
+<img src="./images/v1.4_image41.png" width="55%"> <a id="figA1"></a>
+
+図A1. 四面体の辺の番号 j と、辺の両端の節点 k, l の対応。
 
 表A1.
 
@@ -1017,9 +1059,11 @@ $$= \frac{\mu I_{s}\left( \lambda_{k}\left( p_{1} \right)\nabla\lambda_{l} - \la
 
 $$= \frac{\mu I_{s}\left( (\lambda_{k}\left( p_{1} \right) + \lambda_{k}\left( p_{2} \right))\nabla\lambda_{l} - \left( \lambda_{l}\left( p_{1} \right) + \lambda_{l}\left( p_{2} \right) \right)\nabla\lambda_{k} \right)}{2} \cdot \overrightarrow{p_{1}p_{2}}$$
 
-式(12)の導出では、下図のように、ヘヴィサイド関数で定義される直線電流が四面体を貫くとしています。
+式(12)の導出では、図A2 のように、ヘヴィサイド関数で定義される直線電流が四面体を貫くとしています。
 
-<img src="./images/v1.4_image42.png" width="70%">
+<img src="./images/v1.4_image42.png" width="70%"> <a id="figA2"></a>
+
+図A2. 四面体を貫く直線電流。
 
 式(9)の導出では、次の関係を用いました。
 

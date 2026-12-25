@@ -107,16 +107,18 @@ $ ./meshgen.sh
 ```
 meshgen.sh first compile the source in ActFEM/src/src_mesh with gfortran and run the program with gmsh. If you successfully installed gmsh, you can see the following output in the terminal.
 
-<img src="./images/v1.4_image1.png" width="50%">
+<img src="./images/v1.4_image1.png" width="50%"> <a id="fig3_1"></a>
+
+Figure 3.1. Output of meshgen.sh in Fwd_test/mesh_flat when it finishes successfully.
 
 Then please check the mesh by gmsh viewer:
 ```bash
 $ gmsh nakadake3d.msh
 ```
 
-<img src="./images/v1.4_image2.png" width="30%"> <img src="./images/v1.4_image3.png" width="27%"> <img src="./images/v1.4_image4.png" width="36%">
+<img src="./images/v1.4_image2.png" width="30%"> <img src="./images/v1.4_image3.png" width="27%"> <img src="./images/v1.4_image4.png" width="36%"> <a id="fig3_2"></a>
 
-Figure. Tools > Options > Mesh > check 3D element faces shows the center panel. “Tools > Visibility > select Volume 2 > apply” shows only land elements, where you can check high resolution area for site locations.
+Figure 3.2. Tools > Options > Mesh > check 3D element faces shows the center panel. “Tools > Visibility > select Volume 2 > apply” shows only land elements, where you can check high resolution area for site locations.
 
 ### 3.2 Step 2: Prepare analytical solution for ACTIVE <a id="sec3_2"></a>
 For evaluatng forward calucualtions, you can prepare analytical solution before forward modelling.
@@ -127,7 +129,9 @@ $ run.sh
 ```
 As default, run.sh run with ifx to compile source programs in src/ana. If run.sh successfully finish, you can see:
 
-<img src="./images/v1.4_image5.png" width="52%">
+<img src="./images/v1.4_image5.png" width="52%"> <a id="fig3_3"></a>
+
+Figure 3.3. Output of run.sh in Fwd_test/active_ana (analytical solution) when it finishes successfully.
 
 ### 3.3 Step 3: Active forward modelling <a id="sec3_3"></a>
 After generating mesh, you can run forward modelling for ACTIVE and MT.
@@ -138,7 +142,9 @@ $ ./run.sh
 ```
 If the active forward modelling finishes successfully, you can see:
 
-<img src="./images/v1.4_image6.png" width="43%">
+<img src="./images/v1.4_image6.png" width="43%"> <a id="fig3_4"></a>
+
+Figure 3.4. Output of the ACTIVE forward calculation when it finishes successfully.
 
 ### 3.4 Step 4: Compare the active forward results with analytical solution <a id="sec3_4"></a>
 After you finish active modeling, you can check the accuracy of forward simulation with analytical solution in Fwd_test/active_ana/result.
@@ -148,11 +154,11 @@ In Fwd_test/active/
 $ chmod +x compana.sh
 $ ./compana.sh
 ```
-If the following panels appear, both active modelling and analytical solution calculations succeeded.
+If the following panels (Figure 3.5) appear, both active modelling and analytical solution calculations succeeded.
 
-<img src="./images/v1.4_image7.png" width="72%">
+<img src="./images/v1.4_image7.png" width="72%"> <a id="fig3_5"></a>
 
-Figure. The symbols are the calculated ACTIVE response in Fwd_test/active/, while the lines are the analytical solutions calculated in Fwd_test/active_ana/. (Top: amplitude [nT/A]; Bottom: phase [deg])
+Figure 3.5. The symbols are the calculated ACTIVE response in Fwd_test/active/, while the lines are the analytical solutions calculated in Fwd_test/active_ana/. (Top: amplitude [nT/A]; Bottom: phase [deg])
 
 ### 3.5 Step 5: Active forward modelling with polyline (multi-dipole) sources <a id="sec3_5"></a>
 ActFEM can treat a source wire consisting of multiple dipoles connected in series (e.g., a loop or a bent cable), where the vertices of the wire are given by a source point file (see [7.2](#Source_definition)). In Fwd_test/active_loop/, two closed-loop sources are prepared: S1 (19 dipoles given by S1.dat) and S2 (13 dipoles given by S2.dat). The mesh of [Step 1](#sec3_1) (Fwd_test/mesh_flat/) is used.
@@ -195,7 +201,9 @@ $ ./run_homo.sh
 ```
 If the calculation is successful, you can see the output:
 
-<img src="./images/v1.4_image8.png" width="63%">
+<img src="./images/v1.4_image8.png" width="63%"> <a id="fig3_6"></a>
+
+Figure 3.6. Output of the MT forward calculation with homogeneous resistivity when it succeeds.
 
 ### 3.7 Step 7: Check the results of MT forward calculation accuracy <a id="sec3_7"></a>
 After finishing the calculations, please see how MT simulation finished.
@@ -204,9 +212,11 @@ $ chmod +x plot_rho.sh
 $ ./plot_rho.sh
 ```
 
-<img src="./images/v1.4_image9.png" width="56%">
+<img src="./images/v1.4_image9.png" width="56%"> <a id="fig3_7"></a>
 
-As seen in the panels, MT simulation with ActFEM succeeded in generating 100 Ohm.m apparent resistivity and 45 degrees phase over the frequency ranging from 1 to 100 Hz with less than 1% numerical error.
+Figure 3.7. MT apparent resistivity and phase (homogeneous resistivity) drawn by plot_rho.sh.
+
+As seen in Figure 3.7, MT simulation with ActFEM succeeded in generating 100 Ohm.m apparent resistivity and 45 degrees phase over the frequency ranging from 1 to 100 Hz with less than 1% numerical error.
 
 ### 3.8 Step 8: MT forward calculation (without MPI) with lateral inhomogeneous structure <a id="sec3_8"></a>
 MT forward calculation can calculate tipper as well. You can check how it works with laterally inhomogeneous structure. First it is need to generate the inhomogeneous structure. In ActFEM/Fwd_test/MTfwd_test/
@@ -216,7 +226,9 @@ $ ./change_model2cond.sh
 ```
 The output is like the following, resulting in **cond_lateral.msh**.
 
-<img src="./images/v1.4_image10.png" width="64%">
+<img src="./images/v1.4_image10.png" width="64%"> <a id="fig3_8"></a>
+
+Figure 3.8. Output when cond_lateral.msh is generated.
 
 To check the generated resistivity structure, type the below command:
 ```bash
@@ -224,7 +236,9 @@ $ chmod +x view_slcie.sh
 $ view_slcie.sh
 ```
 
-<img src="./images/v1.4_image11.png" width="59%">
+<img src="./images/v1.4_image11.png" width="59%"> <a id="fig3_9"></a>
+
+Figure 3.9. Slices of the resistivity structure of cond_lateral.msh drawn by view_slcie.sh.
 
 As seen in the WE and SN cross sections, the generated resistivity structure is lateral jump in resistivity at x=0 from 10 Ohm.m on the western side to 100 Ohm.m on the eastern side.
 
@@ -239,9 +253,11 @@ $ chmod +x plot_tip.sh
 $ ./plot_tip.sh
 ```
 
-<img src="./images/v1.4_image12.png" width="51%">
+<img src="./images/v1.4_image12.png" width="51%"> <a id="fig3_10"></a>
 
-As seen in the panel, the real part of induction vector points west due to lower resistivity on the western side.
+Figure 3.10. Induction vectors drawn by plot_tip.sh.
+
+As seen in Figure 3.10, the real part of induction vector points west due to lower resistivity on the western side.
 
 ### 3.9 Step 9: MT forward simulation with MPI + OpenMP <a id="sec3_9"></a>
 Only MT forward simulation is now parallelized with MPI. You can do the same calculation as Fwd_test/MTfwd_test in Fwd_test/MTfwd_test_mpi/ with MPI.
@@ -252,7 +268,9 @@ $ ./run_homo.sh
 ```
 If the calculation is successful, the output is like:
 
-<img src="./images/v1.4_image13.png" width="55%">
+<img src="./images/v1.4_image13.png" width="55%"> <a id="fig3_11"></a>
+
+Figure 3.11. Output of the MT forward calculation with MPI + OpenMP when it succeeds.
 
 Here you can see ip=1 (node#1) calculates freq=3.0Hz, while ip=3 (node#3) does freq=30Hz, etc. Each frequency calculation is assigned to each MPI process. Then the calculation is much faster than serial version. Please confirm the results in MTfwd_test/result_homo/ and MTfwd_test_mpi/result_homo/ are identical.
 
@@ -271,9 +289,9 @@ After generating the mesh, please check how it looks by gmsh viewer.
 $ gmth nakadake3d.msh
 ```
 
-<img src="./images/v1.4_image14.png" width="34%"> <img src="./images/v1.4_image15.png" width="36%">
+<img src="./images/v1.4_image14.png" width="34%"> <img src="./images/v1.4_image15.png" width="36%"> <a id="fig4_1"></a>
 
-Figure. Generated tetrahedral mesh for Nakadake first crater of Aso volcano, Central Kyushu, Japan.
+Figure 4.1. Generated tetrahedral mesh for Nakadake first crater of Aso volcano, Central Kyushu, Japan.
 
 ### 4.2 Step 2: Prepare true resistivity structure <a id="sec4_2"></a>
 For inversion tutorials, we should assume some goal resistivity structure. ActFEM prepares the following goal resistivity structure in ActFEM/Joint_test/structure.
@@ -282,16 +300,18 @@ $ cd ActFEM/Joint_test/structure
 $ ./cond_G3.sh
 $ ./cond_homo.sh
 ```
-If it is successful, **cond_G3.msh** and **cond_homo.msh** are generated. cond_G3.msh is the goal structure below and cond_homo.msh will be used as initial and reference homogeneous structure in the following inversions. Note that cond_\*.msh files are uniquely tied to original mesh_joint/nakadake3d.msh. If you update mesh_joint/nakadake3d.msh, please regenerate cond_G3.msh and cond_homo.msh.
+If it is successful, **cond_G3.msh** and **cond_homo.msh** are generated. cond_G3.msh is the goal structure shown in Figure 4.2 and cond_homo.msh will be used as initial and reference homogeneous structure in the following inversions. Note that cond_\*.msh files are uniquely tied to original mesh_joint/nakadake3d.msh. If you update mesh_joint/nakadake3d.msh, please regenerate cond_G3.msh and cond_homo.msh.
 
 You can check how the anomaly of cond_G3.msh looks by
 ```bash
 $ ./view_slice.sh
 ```
 
-<img src="./images/v1.4_image16.png" width="79%">
+<img src="./images/v1.4_image16.png" width="79%"> <a id="fig4_2"></a>
 
-As seen in the panels, the anomaly is rectangular body extending just below the crater bottom.
+Figure 4.2. Slices of the true resistivity structure (cond_G3.msh) drawn by view_slice.sh.
+
+As seen in Figure 4.2, the anomaly is rectangular body extending just below the crater bottom.
 
 ### 4.3 Step 3: Generation of ACTIVE sample data for inversion <a id="sec4_3"></a>
 Now that we have true model, let’s generate sample inversion data by forward modelling. Firstly, active data is prepared as follows:
@@ -371,7 +391,9 @@ $ ./view_slice.sh 06
 ```
 Here 06 means to show model06 which is converged model.
 
-<img src="./images/v1.5_inv_act_rms.png" width="28%"> <img src="./images/v1.5_inv_act_model06.png" width="66%">
+<img src="./images/v1.5_inv_act_rms.png" width="28%"> <img src="./images/v1.5_inv_act_model06.png" width="66%"> <a id="fig4_3"></a>
+
+Figure 4.3. Results of Joint_test/inv_act. Left: normalized RMS misfit and other quantities at each iteration drawn by plot_rms.sh. Right: slices of the final model (model06) drawn by `./view_slice.sh 06`.
 
 #### Results of Joint_test/inv_mt/
 ```bash
@@ -379,7 +401,9 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 06
 ```
 
-<img src="./images/v1.5_inv_mt_rms.png" width="31%"> <img src="./images/v1.5_inv_mt_model06.png" width="63%">
+<img src="./images/v1.5_inv_mt_rms.png" width="31%"> <img src="./images/v1.5_inv_mt_model06.png" width="63%"> <a id="fig4_4"></a>
+
+Figure 4.4. Results of Joint_test/inv_mt. Left: normalized RMS misfit and other quantities at each iteration drawn by plot_rms.sh. Right: slices of the final model (model06) drawn by `./view_slice.sh 06`.
 
 #### Result of Joint_test/inv_joint/
 ```bash
@@ -387,7 +411,9 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 06
 ```
 
-<img src="./images/v1.5_inv_joint_rms.png" width="30%"> <img src="./images/v1.5_inv_joint_model06.png" width="64%">
+<img src="./images/v1.5_inv_joint_rms.png" width="30%"> <img src="./images/v1.5_inv_joint_model06.png" width="64%"> <a id="fig4_5"></a>
+
+Figure 4.5. Results of Joint_test/inv_joint. Left: normalized RMS misfit and other quantities at each iteration drawn by plot_rms.sh. Right: slices of the final model (model06) drawn by `./view_slice.sh 06`.
 
 > **The following results are [icombine](#flag_icombine) = -1., which allows inversion to use inner outer model parametrization. See [`icombine`](#flag_icombine) in 7.3 for details.**
 
@@ -397,7 +423,9 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 06
 ```
 
-<img src="./images/v1.5_inv_act_icomb_1_rms.png" width="28%"> <img src="./images/v1.5_inv_act_icomb_1_model06.png" width="66%">
+<img src="./images/v1.5_inv_act_icomb_1_rms.png" width="28%"> <img src="./images/v1.5_inv_act_icomb_1_model06.png" width="66%"> <a id="fig4_6"></a>
+
+Figure 4.6. Results of Joint_test/inv_act_icomb-1. Left: normalized RMS misfit and other quantities at each iteration drawn by plot_rms.sh. Right: slices of the final model (model06) drawn by `./view_slice.sh 06`.
 
 #### Results of Joint_test/inv_mt_icomb-1
 ```bash
@@ -405,7 +433,9 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 06
 ```
 
-<img src="./images/v1.5_inv_mt_icomb_1_rms.png" width="31%"> <img src="./images/v1.5_inv_mt_icomb_1_model06.png" width="63%">
+<img src="./images/v1.5_inv_mt_icomb_1_rms.png" width="31%"> <img src="./images/v1.5_inv_mt_icomb_1_model06.png" width="63%"> <a id="fig4_7"></a>
+
+Figure 4.7. Results of Joint_test/inv_mt_icomb-1. Left: normalized RMS misfit and other quantities at each iteration drawn by plot_rms.sh. Right: slices of the final model (model06) drawn by `./view_slice.sh 06`.
 
 #### Results of Joint_test/inv_joint_icomb-1
 ```bash
@@ -413,14 +443,16 @@ $ ./plot_rms.sh
 $ ./view_slice.sh 05
 ```
 
-<img src="./images/v1.5_inv_joint_icomb_1_rms.png" width="29%"> <img src="./images/v1.5_inv_joint_icomb_1_model05.png" width="66%">
+<img src="./images/v1.5_inv_joint_icomb_1_rms.png" width="29%"> <img src="./images/v1.5_inv_joint_icomb_1_model05.png" width="66%"> <a id="fig4_8"></a>
+
+Figure 4.8. Results of Joint_test/inv_joint_icomb-1. Left: normalized RMS misfit and other quantities at each iteration drawn by plot_rms.sh. Right: slices of the final model (model05) drawn by `./view_slice.sh 05`.
 
 #### Results of Joint_test/inv_mt_tip
 MT impedance and tipper at the nine sites (MT1 - MT9) are inverted jointly. The error floors are 0.1 for both impedance ([`MT errfloor SSQ*`](#flag_errfloor_mt)) and tipper ([`errorfloor`](#flag_errfloor_tip)), and the trade-off parameter starts from 100 and is multiplied by 10^-1 ([`factor(10^factor)`](#flag_factor) = -1.0) when a normalized misfit decreases by less than 10% from the previous iteration while it is still above the target ([`final rms`](#flag_final_rms)). Both normalized RMS misfits fall below 1 at the fifth iteration (MT: 4.13 -> 0.49, tipper: 5.34 -> 0.76). With a smaller error floor for tipper (e.g., 0.01), the tipper misfit increases and the inversion stops.
 
-<img src="./images/v1.5_inv_mt_tip_rms.png" width="33%"> <img src="./images/v1.5_inv_mt_tip_model05.png" width="62%">
+<img src="./images/v1.5_inv_mt_tip_rms.png" width="33%"> <img src="./images/v1.5_inv_mt_tip_model05.png" width="62%"> <a id="fig4_9"></a>
 
-Figure. Left: normalized RMS misfits of MT impedance (red) and tipper (green), the trade-off parameter (black) and the model roughness (red) drawn by plot_rms.sh. Right: vertical (W-E and S-N) and horizontal (z = 0.75 km) slices of the final model (model05) drawn by `./view_slice.sh 05`; green circles are the MT sites.
+Figure 4.9. Left: normalized RMS misfits of MT impedance (red) and tipper (green), the trade-off parameter (black) and the model roughness (red) drawn by plot_rms.sh. Right: vertical (W-E and S-N) and horizontal (z = 0.75 km) slices of the final model (model05) drawn by `./view_slice.sh 05`; green circles are the MT sites.
 
 ## 5 Source folder tree <a id="Source_folder_tree"></a>
 
@@ -497,8 +529,8 @@ The items are read in the following order. "Used by" shows the programs which us
 | 18 | `Frequency [Hz]` | repeated nfreq times | Frequency [Hz]. | F |
 | 19-22 | `west bound`, `east bound`, `south bound`, `north bound` | | x of the west and east, and y of the south and north boundaries [km] of the inner (focus) area. | M (F for [ixyflg](#flag_ixyflg) = 1) |
 | 23 | `lenout [km]` | | Horizontal distance [km] from the inner area to the outer boundary. The outer boundary is at x = west bound - lenout and x = -(west bound - lenout) (same for y). | M |
-| 24 | `upz in [km]` | | Upper z [km] of the inner area. | M |
-| 25 | `downz in [km]` | | Lower z [km] of the inner area. | M |
+| 24 | `upz in [km]` | | Upper z [km] of the inner area. With topography, this is an elevation above sea level (a constant that does not follow the topography). See [Figure 7.1](#fig_meshparam). | M |
+| 25 | `downz in [km]` | | Lower z [km] of the inner area. With topography, this is an elevation above sea level (a constant that does not follow the topography). | M |
 | 26 | `zmax [km]` | | Top of the calculation domain (air) [km]. | M |
 | 27 | `zmin [km]` | | Bottom of the calculation domain [km]. | M |
 | 28 | `sizein [km]` | | Element size [km] in the inner area. | M |
@@ -526,9 +558,17 @@ The items are read in the following order. "Used by" shows the programs which us
 
 Mesh refinement: in the inner area, the element size at a horizontal distance r from an observatory (or a refinement point of a source) is given by sizein - (sizein - A) exp(-r² / 2σ²) for r ≤ 3σ, where A and σ are A_obs and sigma_obs (A_src and sigma_src for sources). The smallest value among all observatories and refinement points is used. The refinement area (radius 3σ) of every observatory and refinement point must be inside the inner area, i.e., x − 3σ ≥ `west bound`, x + 3σ ≤ `east bound`, y − 3σ ≥ `south bound` and y + 3σ ≤ `north bound`; otherwise the mesh may be broken. 3dgeo.exe, meshgen1.exe and meshgen2.exe check this and stop with an error message that lists the points outside the inner area. In that case, widen the bounds or decrease `sigma_obs` / `sigma_src`.
 
+Element size in the vertical direction (with topography): `upz in` and `downz in` are used only in the 3-D background mesh (`<header3d>.pos`) made by meshgen2.exe (src_mesh/outbgmesh3d.f90 and value_3d_r in m_horizontalresolution.f90), and they are effective only when this file is given to gmsh by `-bgm` in the 3-D meshing (`gmsh -3 nakadake3d.geo -bgm nakadake3d.pos ...`). This is done in Joint_test/mesh_joint/ and mesh_light/; in Fwd_test/mesh_flat/meshgen.sh, `-bgm` is not used in `gmsh -3`, so `upz in` and `downz in` do not affect the 3-D mesh.
+- **Measured from sea level**: `zmax`, `zmin`, `upz in` and `downz in` are elevations [km] from sea level (z = 0), the same as in the topography files (arrows in [Figure 7.1](#fig_meshparam)(c)). Since 2025.07.16, the elevation of the origin (zorigin) is not added (common/calzobsr.f90). The inner area is a flat cuboid (`west bound` - `east bound`, `south bound` - `north bound`, `downz in` - `upz in`) that does not follow the topography.
+- **Inside and outside the box**: inside the box, the element size is `sizein`, and around the observatories and the refinement points of the sources it decreases to sizein − (sizein − A) exp(−r² / 2σ²) for r ≤ 3σ, where r is the 3-D distance from the point (with the surface elevation added). Outside the box, the size is `sizebo`, and the refinement area (a sphere of radius 3σ) is also cut at the box boundary. If an observatory is higher than `upz in` or lower than `downz in`, the 3-D refinement around it does not work.
+- **Abrupt change at the top and bottom of the box in the background mesh**: the z grid lines of the background mesh are `zmin` − 20, `downz in`, `upz in`, `zmax` + 20, and z ± (0.1 - 2.5)σ of each observatory. Because gmsh interpolates linearly between them, the specified size changes from `sizein` to `sizebo` within one interval between `upz in` (`downz in`) and the next grid line outside it. For example, in Joint_test/mesh_joint (upz in = 1.4 km, downz in = 0.3 km), the size above the origin changes from 0.045 km at z = 1.400 km to 3.0 km at z = 1.474 km, and from 0.084 km at z = 0.300 km to 3.0 km at z = 0.143 km.
+- **Smooth change in the actual mesh**: the values above are the sizes requested to gmsh (the content of the .pos file). Because gmsh avoids abrupt changes of the size between neighbouring elements, the element size in the actual 3-D mesh increases smoothly above `upz in` and below `downz in`. In the inner area of Joint_test/mesh_joint, the median edge length of the tetrahedra is about 0.02 km at z = 1.0 - 1.4 km, 0.11 km at 1.4 - 1.8 km, 0.39 km at 1.8 - 3 km, and 1.1 km at 3 - 25 km.
+- **Surface triangles do not depend on z**: the 2-D surface mesh (`<header2d>.pos` made by meshgen1.exe) depends only on the horizontal position (value_r), and its size is at most `sizein` at any elevation. Where the ground is higher than `upz in` (or lower than `downz in`), the surface triangles stay fine, but the volume elements just above and below them become larger. In Joint_test/mesh_joint, the median edge length of the tetrahedra near the surface (within ±0.2 km) in the inner area is about 0.1 km where the ground is higher than 1.4 km, larger than about 0.02 km where it is lower.
+- **Guideline**: set `upz in` to the highest ground in the inner area plus the thickness to be refined in the air, and `downz in` to the lowest ground minus the depth to be refined underground. Without topography (flat ground at z = 0), use `upz in` > 0 and `downz in` < 0.
+
 <img src="./images/v1.5_meshparam.png" width="95%"> <a id="fig_meshparam"></a>
 
-Figure. Schematic of the mesh parameters (not to scale). (a) Plan view: the inner area is given by `west bound` - `north bound`, and the outer boundary is at x = west bound - lenout and x = -(west bound - lenout) (symmetric about x = 0; the same for y). The element size is `sizein` in the inner area, decreases to `A_obs` at each observatory within about 3 × `sigma_obs`, and decreases to `A_src` around the refinement points placed along each source dipole at the interval `dlen_source` (radius 3 × `sigma_src`). Outside the inner area, the element size increases linearly to `sizebo` at the outer boundary. (b) Vertical section: the inner area spans from `downz in` to `upz in`, and the calculation domain spans from `zmin` to `zmax`; the element size increases from `sizein` to `sizebo` toward zmin and zmax. Note that `upz in` and `downz in` are effective only when the 3-D background mesh (`<header3d>.pos`, e.g., nakadake3d.pos made by meshgen2.exe) is given to gmsh by `-bgm` in the 3-D meshing (`gmsh -3 nakadake3d.geo -bgm nakadake3d.pos ...`), as in Joint_test/mesh_joint/ and mesh_light/; in Fwd_test/mesh_flat/meshgen.sh, `-bgm` is not used in `gmsh -3`, so `upz in` and `downz in` do not affect the 3-D mesh. (c) Element size along x through the observatory in (a).
+Figure 7.1. Schematic of the mesh parameters (not to scale). (b) and (d) show the sizes specified in the background mesh (.pos) given to gmsh, not the element sizes of the actual mesh (gmsh changes the size smoothly). (a) Plan view: the inner area (blue) is given by `west bound` - `north bound`, and the outer boundary is at x = west bound - lenout and x = -(west bound - lenout) (the same for y). The red triangle is an observatory and the red dashed circle shows its refinement area (radius 3 × `sigma_obs`). The green line is a source; the size decreases to `A_src` around the refinement points placed at the interval `dlen_source` (green dashed circles, radius 3 × `sigma_src`). The dotted line shows the position of section (c). (b) Element size along x through the observatory. Outside the inner area, the size increases linearly to `sizebo` at the outer boundary. (c) Vertical section (x-z) through the observatory. The size is `sizein` inside the blue box (`downz in` - `upz in`) and `sizebo` outside it. The navy arrows show that `zmax`, `zmin`, `upz in` and `downz in` are elevations from sea level (z = 0, navy dashed line). The refinement area is cut at the box boundary (red shading), and the 3-D refinement does not work for an observatory higher than `upz in` (open triangle). The surface triangles are at most `sizein` at any elevation. The orange bands show where the size in the .pos file changes abruptly. (d) Element size along the vertical line through the observatory. Plotting script: images/v1.5_meshparam.sh (GMT 6).
 
 #### 7.1.3 Example <a id="sec7_1_3"></a>
 Fwd_test/active/active.ctl (forward modelling):
@@ -699,9 +739,9 @@ The inversion control file is read by `READPARAJOINTINV` (src/src_inv_joint/m_pa
 | 27 | `ioutlevel` <a id="flag_ioutlevel"></a> | | 0: normal output, 1: the Jacobian is also output. |
 | 28 | `final rms` <a id="flag_final_rms"></a> | | Normalized RMS misfit for convergence. |
 
-<img src="./images/v1.5_icombine.png" width="95%">
+<img src="./images/v1.5_icombine.png" width="95%"> <a id="fig7_2"></a>
 
-Figure. Schematic of the model parameterization for each [`icombine`](#flag_icombine) (plan view). The lines are the block boundaries given by #25, and each color is one model parameter. For icombine = 1 and 2, the outermost blocks (orange / gray) are integrated into one model parameter, which is estimated (1) or fixed to the initial model (2). For icombine = -1, the elements in the inner region (blue frame, #26) belong to the fine inner blocks, and the other elements belong to the blocks of #25. The same applies to the vertical (z) direction; for icombine = 1 and 2, the top and bottom layers of blocks are also outer blocks.
+Figure 7.2. Schematic of the model parameterization for each [`icombine`](#flag_icombine) (plan view). The lines are the block boundaries given by #25, and each color is one model parameter. For icombine = 1 and 2, the outermost blocks (orange / gray) are integrated into one model parameter, which is estimated (1) or fixed to the initial model (2). For icombine = -1, the elements in the inner region (blue frame, #26) belong to the fine inner blocks, and the other elements belong to the blocks of #25. The same applies to the vertical (z) direction; for icombine = 1 and 2, the top and bottom layers of blocks are also outer blocks.
 
 #### 7.3.3 Data files <a id="sec7_3_3"></a>
 The data files are prepared by the scripts in Joint_test/fwd_active/ and Joint_test/fwd_3DMT/ (see [4.3](#sec4_3) and [4.4](#sec4_4)). Each line corresponds to one frequency (in the order of the frequencies in the forward control file):
@@ -828,8 +868,8 @@ $ gmsh nakadake3d.msh
 Note that the conductivity files in Joint_test/structure/ (cond_G3.msh and cond_homo.msh) are tied to Joint_test/mesh_joint/nakadake3d.msh. If you change mesh_joint/aso.ctl and regenerate the mesh, regenerate the conductivity files as well (see [4.2](#sec4_2)).
 
 ### 8.3 How to adjust the mesh <a id="sec8_3"></a>
-The mesh is adjusted by editing the control file (aso.ctl). The main parameters are as follows (see the [figure of the mesh parameters](#fig_meshparam) and [7.1.2](#sec7_1_2) for details).
-- **Calculation domain**: `west bound` - `north bound` give the inner (focus) area, `upz in` and `downz in` give its vertical range, and `lenout`, `zmax` and `zmin` give the outer boundary.
+The mesh is adjusted by editing the control file (aso.ctl). The main parameters are as follows (see [Figure 7.1](#fig_meshparam) and [7.1.2](#sec7_1_2) for details).
+- **Calculation domain**: `west bound` - `north bound` give the inner (focus) area, `upz in` and `downz in` give its vertical range (elevations above sea level that do not follow the topography; see [Figure 7.1](#fig_meshparam)), and `lenout`, `zmax` and `zmin` give the outer boundary.
 - **Element size**: `sizein` (inner area) and `sizebo` (outer boundary). Smaller values give more elements.
 - **Refinement around observatories**: the element size becomes `A_obs` at each observatory and approaches `sizein` within a radius of about 3 × `sigma_obs`. All observatories used in the forward calculation and the inversion should be included in the mesh control file.
 - **Refinement points only for the mesh**: points which are not used as observatories can be added in the observatory list only for refinement. For example, Joint_test/mesh_joint/aso.ctl contains DUM and DM1 (100 m and 400 m below the origin), DM2 and DM3 (100 m below the ground surface to the west of the origin), and MT1 - MT4 (MT sites), in addition to the ACTIVE sites A01 - A04. The number of observatories (`# of observatory`) must be changed accordingly.
@@ -974,9 +1014,11 @@ where
 
 $$\mathbf{w}_{j} = \mathbf{w}_{kl} = \lambda_{k}\nabla\lambda_{l} - \lambda_{l}\nabla\lambda_{k}.$$
 
-$\lambda_{k}$ is the nodal basis function. The relationship between j and k,l are shown in the following figure and table.
+$\lambda_{k}$ is the nodal basis function. The relationship between j and k,l are shown in Figure A1 and Table A1.
 
-<img src="./images/v1.4_image41.png" width="55%">
+<img src="./images/v1.4_image41.png" width="55%"> <a id="figA1"></a>
+
+Figure A1. Edge number j and the nodes k and l at both ends of the edge in a tetrahedron.
 
 Table A1.
 
@@ -1015,9 +1057,11 @@ $$= \frac{\mu I_{s}\left( \lambda_{k}\left( p_{1} \right)\nabla\lambda_{l} - \la
 
 $$= \frac{\mu I_{s}\left( (\lambda_{k}\left( p_{1} \right) + \lambda_{k}\left( p_{2} \right))\nabla\lambda_{l} - \left( \lambda_{l}\left( p_{1} \right) + \lambda_{l}\left( p_{2} \right) \right)\nabla\lambda_{k} \right)}{2} \cdot \overrightarrow{p_{1}p_{2}}$$
 
-In derivation of Eq. (12), the straight electric current defined by a Heaviside function penetrates the tetrahedron as shown below.
+In derivation of Eq. (12), the straight electric current defined by a Heaviside function penetrates the tetrahedron as shown in Figure A2.
 
-<img src="./images/v1.4_image42.png" width="70%">
+<img src="./images/v1.4_image42.png" width="70%"> <a id="figA2"></a>
+
+Figure A2. Straight electric current penetrating a tetrahedron.
 
 In the derivation of Eq. (9), we used the relationship of
 

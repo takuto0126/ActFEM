@@ -499,8 +499,8 @@ $$\nabla \times \nabla \times \mathbf{E} + i\omega\mu\widehat{\sigma}\mathbf{E} 
 | 18 | `Frequency [Hz]` | nfreq 回 | 周波数 [Hz]。 | F |
 | 19-22 | `west bound`、`east bound`、`south bound`、`north bound` | | 内側の領域（細分化する領域）の西端・東端の x と、南端・北端の y [km]。 | M（[ixyflg](#flag_ixyflg) = 1 のとき F も） |
 | 23 | `lenout [km]` | | 内側の領域から外側の境界までの水平距離 [km]。外側の境界は x = west bound − lenout と x = −(west bound − lenout)（y も同様）。 | M |
-| 24 | `upz in [km]` | | 内側の領域の上端の z [km]。 | M |
-| 25 | `downz in [km]` | | 内側の領域の下端の z [km]。 | M |
+| 24 | `upz in [km]` | | 内側の領域の上端の z [km]。地形がある場合は海抜の標高（地形に沿わない一定値）。[鉛直断面の図](#fig_meshparam_vertical) 参照。 | M |
+| 25 | `downz in [km]` | | 内側の領域の下端の z [km]。地形がある場合は海抜の標高（地形に沿わない一定値）。 | M |
 | 26 | `zmax [km]` | | 計算領域の上端（空気中）の z [km]。 | M |
 | 27 | `zmin [km]` | | 計算領域の下端の z [km]。 | M |
 | 28 | `sizein [km]` | | 内側の領域の要素サイズ [km]。 | M |
@@ -531,6 +531,18 @@ $$\nabla \times \nabla \times \mathbf{E} + i\omega\mu\widehat{\sigma}\mathbf{E} 
 <img src="./images/v1.5_meshparam.png" width="95%"> <a id="fig_meshparam"></a>
 
 図. メッシュのパラメータの模式図（縮尺は正確ではない）。(a) 平面図：内側の領域は `west bound`〜`north bound` で与え、外側の境界は x = west bound − lenout と x = −(west bound − lenout)（x = 0 に対して対称。y も同様）。要素サイズは内側の領域では `sizein` で、各観測点の約 3 × `sigma_obs` 以内では観測点で `A_obs` になるまで小さくなる。送信源の各ダイポールに沿って間隔 `dlen_source` で置かれる細分化点のまわり（半径 3 × `sigma_src`）でも `A_src` まで小さくなる。内側の領域の外では、外側の境界の `sizebo` まで線形に大きくなる。(b) 鉛直断面：内側の領域は `downz in` から `upz in` まで、計算領域は `zmin` から `zmax` まで。要素サイズは zmin と zmax に向かって `sizein` から `sizebo` まで大きくなる。なお、`upz in` と `downz in` が効くのは、3次元メッシュの作成で3次元の背景メッシュ（`<header3d>.pos`。meshgen2.exe が作る nakadake3d.pos など）を `-bgm` で gmsh に与えたとき（`gmsh -3 nakadake3d.geo -bgm nakadake3d.pos ...`）だけである。Joint_test/mesh_joint/ と mesh_light/ では与えているが、Fwd_test/mesh_flat/meshgen.sh の `gmsh -3` では `-bgm` を使っていないため、`upz in` と `downz in` は3次元メッシュに影響しない。(c) (a) の観測点を通る x 方向の要素サイズの変化。
+
+鉛直方向の要素サイズの決まり方（地形がある場合）：`upz in` と `downz in` は、meshgen2.exe が3次元の背景メッシュ（`<header3d>.pos`）を作るときだけに使われます（src_mesh/outbgmesh3d.f90、m_horizontalresolution.f90 の value_3d_r）。
+- **絶対的な標高で指定する**：z は地形ファイルと同じく海抜の標高 [km] です。2025.07.16 以降、原点の標高（zorigin）は足されません（common/calzobsr.f90）。箱は地形に沿わない平らな直方体（`west bound`〜`east bound`、`south bound`〜`north bound`、`downz in`〜`upz in`）です。
+- **箱の中**では要素サイズは `sizein` で、観測点と送信源の細分化点のまわりでは小さくなります。3次元の背景メッシュでの細分化は、地表面の高さを足した観測点の位置からの3次元距離 r で決まり、r ≤ 3σ で sizein − (sizein − A) exp(−r² / 2σ²) です。
+- **箱の外**では要素サイズは `sizebo` です。箱の中の細分化（半径 3σ の球）も箱の境界で打ち切られます。観測点の標高が `upz in` より高いか `downz in` より低いと、その観測点のまわりの3次元の細分化は効きません。
+- **背景メッシュでは、箱の上下の境界でサイズが急に変わる**：背景メッシュの z の格子線は `zmin` − 20、`downz in`、`upz in`、`zmax` + 20 と、各観測点の z ± (0.1〜2.5)σ です。gmsh はその間を線形に補間するため、`sizein` から `sizebo` への変化は、`upz in`（`downz in`）とその外側の次の格子線の間の1区間で起こります。例えば Joint_test/mesh_joint（upz in = 1.4 km、downz in = 0.3 km）では、原点の上で z = 1.400 km の 0.045 km から z = 1.474 km の 3.0 km に、z = 0.300 km の 0.084 km から z = 0.143 km の 3.0 km に変わります。ただし、これは gmsh に与える要素サイズの指定値（.pos の内容）です。実際の3次元メッシュでは、gmsh が隣り合う要素のサイズを急に変えないようにメッシュを作るため、`upz in` の上と `downz in` の下では要素サイズは滑らかに大きくなります。Joint_test/mesh_joint の内側の領域では、四面体の辺の長さ（中央値）は z = 1.0〜1.4 km で約 0.02 km、1.4〜1.8 km で約 0.11 km、1.8〜3 km で約 0.39 km、3〜25 km で約 1.1 km です。
+- **地表の三角形は z によらない**：地表面の2次元メッシュ（meshgen1.exe が作る `<header2d>.pos`）は水平位置だけで決まり（value_r）、高さによらず `sizein` 以下です。地表が `upz in` より高い所（または `downz in` より低い所）では、地表の三角形は細かいまま、そのすぐ上下の体積要素だけが急に大きくなります。Joint_test/mesh_joint では、標高 1.4 km を超える内側の領域の地表付近（地表から ±0.2 km）の四面体の辺の長さ（中央値）は約 0.1 km で、1.4 km 以下の所（約 0.02 km）より大きくなっています。
+- **目安**：`upz in` は内側の領域の最も高い地表に上空で細かくしたい厚さを足した値、`downz in` は最も低い地表から地下で細かくしたい深さを引いた値にします。地形がない場合（z = 0 の平らな地表）は、`upz in` > 0、`downz in` < 0 とします。
+
+<img src="./images/v1.5_meshparam_vertical.png" width="95%"> <a id="fig_meshparam_vertical"></a>
+
+図. 地形がある場合の鉛直断面での要素サイズの模式図（縮尺は正確ではない）。(a) 鉛直断面（x-z）。青い箱（`west bound`〜`east bound`、`downz in`〜`upz in`）の中は `sizein`、外は `sizebo`。観測点（赤の塗りつぶした三角）のまわりの細分化の範囲（赤の破線の円、半径 3 × `sigma_obs`）は箱の境界で打ち切られる（赤の塗り）。`upz in` より高い観測点（白抜きの三角）では3次元の細分化が効かない。地表の三角形は2次元メッシュで決まるので、高さによらず `sizein` 以下である。オレンジの帯は、`sizein` から `sizebo` に急に変わる区間（背景メッシュの z の格子線1区間）。(b) 観測点を通る鉛直線に沿った要素サイズの変化。この図は gmsh に与える背景メッシュ（`<header3d>.pos`）の指定値を表したもので、実際の3次元メッシュの要素サイズではない。実際のメッシュでは、gmsh によって `upz in` の上と `downz in` の下の要素サイズは滑らかに変わる。作図スクリプト：images/v1.5_meshparam_vertical.sh（GMT 6）。
 
 #### 7.1.3 例 <a id="sec7_1_3"></a>
 Fwd_test/active/active.ctl（順計算）：
@@ -831,7 +843,7 @@ $ gmsh nakadake3d.msh
 
 ### 8.3 メッシュの調整方法 <a id="sec8_3"></a>
 メッシュは制御ファイル（aso.ctl）を編集して調整します。主なパラメータは次のとおりです（[メッシュのパラメータの図](#fig_meshparam) と、詳しくは [7.1.2](#sec7_1_2) 参照）。
-- **計算領域**：`west bound`〜`north bound` で内側の領域（細分化する領域）を、`upz in` と `downz in` でその鉛直方向の範囲を、`lenout`、`zmax`、`zmin` で外側の境界を指定します。
+- **計算領域**：`west bound`〜`north bound` で内側の領域（細分化する領域）を、`upz in` と `downz in` でその鉛直方向の範囲（海抜の標高。地形に沿わない。[鉛直断面の図](#fig_meshparam_vertical) 参照）を、`lenout`、`zmax`、`zmin` で外側の境界を指定します。
 - **要素サイズ**：`sizein`（内側の領域）と `sizebo`（外側の境界）。小さくすると要素が増えます。
 - **観測点のまわりの細分化**：要素サイズは各観測点で `A_obs` になり、半径約 3 × `sigma_obs` の範囲で `sizein` に近づきます。順計算とインバージョンで使う観測点は、すべてメッシュ制御ファイルに含めてください。
 - **メッシュのためだけの細分化点**：観測点として使わない点も、細分化のためだけに観測点のリストに加えられます。例えば Joint_test/mesh_joint/aso.ctl には、ACTIVE の観測点 A01〜A04 のほかに、DUM と DM1（原点の 100 m 下と 400 m 下）、DM2 と DM3（原点の西側の地表面下 100 m）、MT1〜MT4（MT の観測点）が含まれています。点を加えたら、観測点の数（`# of observatory`）も合わせて変えてください。

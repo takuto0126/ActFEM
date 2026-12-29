@@ -54,7 +54,7 @@ EOF
 
 # Joint inversion (MPI, ijoint: 1=ACTIVE only, 2=MT only, 3=both)
 export OMP_NUM_THREADS=4
-time mpiexec -n 6 ${src}/ebfem_inv_joint.exe <<EOF | tee result_inv/inv.log
+time mpiexec -n 6 ${src}/ebfem_inv_joint.exe <<EOF 2>&1 | tee result_inv/inv.log
 3
 active.ctl
 mt.ctl
@@ -72,6 +72,8 @@ Lines starting with `##` are comments. Parameter values follow the `!` delimiter
 iflag_map          !2          ← value is "2"
 UTM zone           !52S
 ```
+
+Control files are checked when read: `readparam` (`common/m_param.f90`) stops when `# of observatory` / `# of sources` do not agree with the lines given (`obsreaderror`), and `readparaJOINTINV` / `readdata_ap` (`src_inv_joint/m_param_jointinv.f90`) stop on an invalid `# of srces for inv` or source index, and on missing or short ACTIVE data files (`apfileerror`). New checks use `error stop` (nonzero exit) so that mpiexec terminates all ranks when rank 0 stops.
 
 ## Mesh generation workflow
 

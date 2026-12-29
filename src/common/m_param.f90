@@ -140,6 +140,7 @@ real(8)                     :: lonorigin,latorigin,a
 character(100)              :: paramfile
 character(100)              :: line    ! 2026.10.14
 integer(4)                  :: ikeep=2 ! 2025.07.17
+integer(4)                  :: ios     ! iostat for read check 2026.12.29 CC
 !# 2026.10.14 for ndipole application
  integer(4)                         :: npoint, nd      ! 2026.10.14
  logical                            :: ifile           ! 2026.10.14
@@ -299,7 +300,8 @@ end do
 
    ! [1] iflag_map = 1 (ECP: Equatorial Cylindrical Projection)  2025.06.09
    if   (  iflag_map .eq. 1 .and. lonlatflag .eq. 1  ) then ! 2025.06.09
-    read(input,*) (c_param%lonlataltobs(j,i),j=1,3)
+    read(input,*,iostat=ios) (c_param%lonlataltobs(j,i),j=1,3)    ! iostat 2026.12.29 CC
+    if ( ios .ne. 0 ) call obsreaderror(i,nobs,c_param%obsname(i)) ! 2026.12.29 CC
     write(*,'(1x,a,a,3f15.7)') trim(site)," :",c_param%lonlataltobs(1:3,i) ! 2025.06.09
     call ECPXY(c_param%lonlataltobs(1:2,i),lonorigin,latorigin,c_param%xyzobs(1:2,i),c_param%angle)!2025.06.09
     c_param%xyzobs(3,i) = c_param%lonlataltobs(3,i)
@@ -308,7 +310,8 @@ end do
 
    ! [2] iflag_map = 2  (UTM) 
    else if ( iflag_map .eq. 2 .and. lonlatflag .eq. 1) then ! 2025.06.10
-    read(input,*) (c_param%lonlataltobs(j,i),j=1,3)
+    read(input,*,iostat=ios) (c_param%lonlataltobs(j,i),j=1,3)    ! iostat 2026.12.29 CC
+    if ( ios .ne. 0 ) call obsreaderror(i,nobs,c_param%obsname(i)) ! 2026.12.29 CC
     write(*,'(1x,a,a,3f15.7)') trim(site)," :",c_param%lonlataltobs(1:3,i) !2021.09.02
     call UTMXY(c_param%lonlataltobs(1:2,i),&
         & lonorigin,latorigin,c_param%xyzobs(1:2,i),c_param%UTM,c_param%angle)!2024.08.28 angle is added
@@ -318,7 +321,8 @@ end do
 
    ! xyz [2]
    else if ( lonlatflag .eq. 2 ) then ! src/obs coordinates are given by xyz
-    read(input,*) (c_param%xyzobs(j,i),j=1,3)
+    read(input,*,iostat=ios) (c_param%xyzobs(j,i),j=1,3)          ! iostat 2026.12.29 CC
+    if ( ios .ne. 0 ) call obsreaderror(i,nobs,c_param%obsname(i)) ! 2026.12.29 CC
    
    else                                ! 2025.06.05
     write(*,*) "GEGEGE!"               ! 2025.06.10
@@ -332,7 +336,12 @@ end do
 !#[2]# xy reading  2017.10.11
  write(*,*) ""
  write(*,*) "< input ixyflag: 0 for nothing, 1 for xy plan view >"
- read(input,*) c_param%ixyflag    ! 12->* 2021.09.02
+ read(input,*,iostat=ios) c_param%ixyflag    ! 12->* 2021.09.02 ! iostat 2026.12.29 CC
+ if ( ios .ne. 0 .or. c_param%ixyflag .lt. 0 .or. c_param%ixyflag .gt. 2 ) then ! 2026.12.29 CC
+   write(*,'(a)') " GEGEGE! ixyflag cannot be read or is not 0, 1 or 2"                ! 2026.12.29 CC
+   write(*,'(a,i0,a)') " Check that '# of observatory' (",nobs,") equals the number of observatories listed in the forward ctl" ! 2026.12.29 CC
+   error stop                                                                     ! 2026.12.29 CC
+ end if                                                                           ! 2026.12.29 CC
  write(*,'(a,i3)') " ixyflag =",c_param%ixyflag ! 2020.09.17
  if ( c_param%ixyflag .eq. 1) then ! 2017.10.11
   read(input,*) c_param%xyfilehead     ! 2021.09.02
@@ -351,7 +360,12 @@ end do
  ! # of sources 2017.07.11
  write(*,*) ""
  write(*,*) "< input # of sources > "!2026.10.14
- read(input,*) sparam%nsource       !2017.07.11, ! 11->* 2021.09.02
+ read(input,*,iostat=ios) sparam%nsource       !2017.07.11, ! 11->* 2021.09.02 ! iostat 2026.12.29 CC
+ if ( ios .ne. 0 .or. sparam%nsource .lt. 1 ) then                          ! 2026.12.29 CC
+   write(*,'(a)') " GEGEGE! '# of sources' cannot be read or is less than 1"      ! 2026.12.29 CC
+   write(*,'(a)') " Check '# of observatory', ixyflg and the lines after it in the forward ctl" ! 2026.12.29 CC
+   error stop                                                                ! 2026.12.29 CC
+ end if                                                                      ! 2026.12.29 CC
  nsource = sparam%nsource
  write(*,'(a,i3)') " # of source wires (nsource) =",nsource ! 2020.09.17
  allocate(sparam%dipoles(nsource))    ! 2026.07.08
@@ -1168,6 +1182,17 @@ write(*,'(a)') " ### readcontrolfile END!! ###"
 return
 end subroutine
 !############################################# subtractcommentout ! 2020.09.28
+!######################################################### obsreaderror 2026.12.29 CC
+!# stop with a message when the coordinates of an observatory cannot be read  ! 2026.12.29 CC
+subroutine obsreaderror(i,nobs,name)                                          ! 2026.12.29 CC
+implicit none                                                                 ! 2026.12.29 CC
+integer(4),   intent(in) :: i, nobs                                           ! 2026.12.29 CC
+character(*), intent(in) :: name                                              ! 2026.12.29 CC
+write(*,'(a,i0,a,i0,a,a)') " GEGEGE! cannot read coordinates of observatory ",i," / ",nobs,", name = ",trim(adjustl(name)) ! 2026.12.29 CC
+write(*,'(a)') " Check that '# of observatory' equals the number of Name/xyz pairs in the forward ctl" ! 2026.12.29 CC
+error stop                                                                    ! 2026.12.29 CC
+end subroutine obsreaderror                                                   ! 2026.12.29 CC
+
 subroutine subtractcommentout(n,lines)
 implicit none
 integer(4),    intent(in)    :: n

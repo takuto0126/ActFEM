@@ -9,10 +9,10 @@
 	});
 </script>
 
-# ActFEM v1.5.1 マニュアル
+# ActFEM v1.5.2 マニュアル
 ## 有限要素法による ACTIVE 順計算・インバージョン コード
 
-#### 2026年11月30日 現在
+#### 2026年12月29日 現在
 
 南 拓人（Takuto MINAMI）
 tminami@port.kobe-u.ac.jp
@@ -350,7 +350,7 @@ generr_imp.sh はインピーダンスの誤差ファイル **mt_err/MT1_MT_imp_
 $ cd ActFEM/Joint_test/inv_act/
 $ ./run.sh
 ```
-run.sh 内の OpenMP スレッド数と MPI プロセス数は、お使いの環境に合わせて編集してください。
+run.sh 内の OpenMP スレッド数と MPI プロセス数は、お使いの環境に合わせて編集してください。標準エラーも result_inv/inv.log に書き込まれる（`2>&1 | tee`）ので、Fortran ランタイムのエラーメッセージ（`forrtl: severe ...` など）もログに残ります。インバージョンが最初に止まった場合は、ログの `GEGEGE` を探してください。制御ファイルは読み込み時に確認されます（[7.1.1](#sec7_1_1)、[7.3.1](#sec7_3_1) 参照）。
 
 Joint_test/ のインバージョンデモは次のとおりです。どのデモも ebfem_inv_joint.exe（src/src_inv_joint）を使い、初期モデルと参照モデルには一様モデル Joint_test/structure/cond_homo.msh を、正則化には最も滑らかなモデル（[`Roughness type`](#flag_roughness) = 1）を、トレードオフパラメータの決め方には冷却法（[`1:L,2:Cl,3:Mi,4:Gr`](#flag_ialphaflag) = 2）を使います。実行ファイルへの最初の入力（[`ijoint`](#flag_ijoint)）で使うデータを選びます。1 は ACTIVE、2 は MT（インピーダンスとティッパーの一方または両方）、3 は ACTIVE + MT です。
 
@@ -501,6 +501,7 @@ $$\nabla \times \nabla \times \mathbf{E} + i\omega\mu\widehat{\sigma}\mathbf{E} 
   ```
 - ラベルは自由な文字列です。項目は [7.1.2](#sec7_1_2) に示す決まった順番で読み込まれます。フラグに応じた行（例：`iflag_map = 2` のときだけの `UTM zone`）や、個数に応じて繰り返す行（地形ファイル、周波数、観測点、送信源）を除き、行を足したり減らしたりしないでください。
 - 空行を入れないでください。
+- **個数の項目は、実際に書いた行の数と一致させてください。** 項目は順番に読み込まれるので、`# of observatory` が間違っていると、それ以降の項目がすべてずれます。観測点の座標が読めない場合（`# of observatory` が Name/xyz の組の数より多い）、`ixyflg` が読めないか 0、1、2 以外の場合（`# of observatory` が組の数より少ない）、`# of sources` が読めないか1未満の場合は、`GEGEGE` を表示して停止します（`readparam`、src/common/m_param.f90 で確認）。
 - ファイル名・フォルダ名は `character(50)` で読み込まれます。各パスは50文字以内にしてください（相対パスを推奨します）。
 - 長さと座標の単位は [km] です。x は東向き、y は北向き、z は上向きです（[2](#Coordinate_system) 参照）。経度緯度で入力した場合は、`lonlatorigin` を原点として x, y に変換されます。
 - **観測点と送信源の点の z（3番目の値）は、標高ではなく地表面からの相対高度 [km] です。** これは座標の入力形式（[`lonlat(1),xyz (2)`](#flag_lonlatflag) が 1：経度 緯度 z、2：x y z）のどちらでも同じです。例えば -0.001 は地表面下 1 m、0.1 は地表面上 100 m を表します。各プログラムは、地形付きの2次元地表面メッシュからその位置の地表面の標高 z_surface(x, y) を補間し、z_surface(x, y) + z を絶対的な z として使います。担当するルーチンは、メッシュ生成（meshgen2.exe）では calzobsr（src/common/calzobsr.f90）、ACTIVE 順計算（src/solver/n_ebfem_bxyz.f90）とインバージョン（src/src_inv_joint/n_inv_joint.f90）では PREPZSRCOBS、MT 順計算とインバージョンでは PREPZOBSMT です。変換後の絶対的な z はログに表示されます（例：Joint_test/fwd_active/ の観測点 A02 では `z=    -0.00100 ->     1.28612 [km]`。地表面の標高は約 1.287 km）。[itopofile](#flag_itopofile) = 0 のときは地表面が z = 0 なので、与えた z がそのまま絶対的な z になります。
@@ -702,6 +703,7 @@ EOF
 - データファイルの行では、観測点番号（21〜25列目）の後にファイル名を書きます（例：`MT1 impedance      !   1 ../fwd_3DMT/result/MT1_MT_imp.dat`）。観測点番号は順計算の制御ファイル（active.ctl または mt.ctl）の観測点の番号です。インバージョンで使う観測点は、その一部を任意の順番で選べます（[4.5](#sec4_5) 参照）。
 - モデルのブロック分け（項目25〜26）の行にはラベルがありません。各値を1行に1つずつ、1列目から書きます。
 - ACTIVE の項目（12〜15）は [ijoint](#flag_ijoint) = 1 または 3 のときだけ、MT の項目（16〜23）は [ijoint](#flag_ijoint) = 2 または 3 のときだけ読み込まれます。
+- ACTIVE の項目の確認（`GEGEGE` を表示して停止します）：`# of srces for inv` は 1〜nsource（active.ctl の `# of sources`）であること。各 `index of source` は 1〜nsource で、重複しないこと（送信源のブロックが足りない場合も、次の行を送信源番号として読むのでここで検出されます）。`# of obesrvatories` は 1〜nobs であること。観測点番号は 1〜nobs で、重複しないこと。振幅・位相のファイルがすべて存在し、active.ctl の周波数の数だけ行があること（開けない・読めない場合はファイル名を表示します）。ファイル名に、観測点番号に対応する active.ctl の観測点名が含まれていない場合は、`WARNING` を表示しますが、インバージョンは続行します。
 
 #### 7.3.2 項目一覧 <a id="sec7_3_2"></a>
 | # | ラベル（例） | 条件 | 説明 |

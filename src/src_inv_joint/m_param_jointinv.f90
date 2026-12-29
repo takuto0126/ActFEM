@@ -245,6 +245,7 @@ subroutine readparaJOINTINV(g_param_joint,g_modelpara,g_param,sparam,g_param_mt,
    integer(4)                          :: nobs_mt        ! # of MT sites for inversion (from inversion ctl) 2026.11.25 CC
    integer(4)                          :: nobs_mt_fwd    ! # of MT sites in forward ctl (mt.ctl) 2026.11.25 CC
    integer(4)                          :: ikeep          ! 2021.10.12
+   integer(4)                          :: nsource        ! # of sources in forward ctl 2026.12.29 CC
    integer(4)                          :: ijoint  ! 1:ACTIVE, 2:MT, 3:ACTIVE + MT 2022.10.14
    integer(4)                          :: mt_imp_ap_flag ! -1: no imp, 0:imp, 1:amp, phase 2026.03.12 2026.03.12
    logical                             :: USEIMP=.false. ! 2026.03.12
@@ -419,6 +420,11 @@ subroutine readparaJOINTINV(g_param_joint,g_modelpara,g_param,sparam,g_param_mt,
    read(input,11) nsr_inv                 ! 2017.08.31
    g_param_joint%nsr_inv = nsr_inv               ! 2017.08.31
    write(*,'(a,i3)') " nsr_inv =",g_param_joint%nsr_inv   ! 2018.06.25
+   nsource = sparam%nsource                                                   ! 2026.12.29 CC
+   if ( nsr_inv .lt. 1 .or. nsr_inv .gt. nsource ) then                       ! 2026.12.29 CC
+     write(*,'(a,i0,a,i0,a)') " GEGEGE '# of srces for inv' = ",nsr_inv," should be 1 - ",nsource," (# of sources in forward ctl)" ! 2026.12.29 CC
+     error stop                                                               ! 2026.12.29 CC
+   end if                                                                     ! 2026.12.29 CC
    allocate(g_param_joint%srcindex(nsr_inv))     ! 2017.08.31
    allocate(g_param_joint%obsinfo(nsr_inv) )     ! 2017.08.13
 
@@ -446,12 +452,23 @@ subroutine readparaJOINTINV(g_param_joint,g_modelpara,g_param,sparam,g_param_mt,
      !############################################################### read src index
      read(input,11) g_param_joint%srcindex(i)
      write(*,*) "srcindex=",g_param_joint%srcindex(i)
+     if ( g_param_joint%srcindex(i) .lt. 1 .or. g_param_joint%srcindex(i) .gt. nsource .or. & ! 2026.12.29 CC
+     &    any(g_param_joint%srcindex(1:i-1) .eq. g_param_joint%srcindex(i)) ) then             ! 2026.12.29 CC
+       write(*,'(a,i0,a,i0,a,i0,a)') " GEGEGE source index ",g_param_joint%srcindex(i)," of source ",i," for inv is not in 1 - ",nsource,& ! 2026.12.29 CC
+       &          " or is duplicated"                                                          ! 2026.12.29 CC
+       write(*,'(a)') " Check '# of srces for inv' and the number of source blocks in the inversion ctl" ! 2026.12.29 CC
+       error stop                                                                              ! 2026.12.29 CC
+     end if                                                                                    ! 2026.12.29 CC
      !# nobs_s
      write(*,*) "" ! 2020.09.29
      write(*,*) "< Input # of observations for inversion for current source >" ! 2020.09.29
      read(input,11) nobs_s
      write(*,*) "Source",i,"nobs_s :",nobs_s                  ! 2018.06.25
      if ( g_param_joint%nobs .lt. nobs_s) goto 100
+     if ( nobs_s .lt. 1 ) then                                                   ! 2026.12.29 CC
+       write(*,'(a,i0,a,i0)') " GEGEGE # of observatories for source ",i," should be >= 1, nobs_s = ",nobs_s ! 2026.12.29 CC
+       error stop                                                                ! 2026.12.29 CC
+     end if                                                                      ! 2026.12.29 CC
      g_param_joint%obsinfo(i)%nobs_s = nobs_s                 ! 2017.07.13
      allocate(g_param_joint%obsinfo(i)%ampfile(5,nobs_s))     ! 2018.10.04
      allocate(g_param_joint%obsinfo(i)%phafile(5,nobs_s))     ! 2018.10.04
@@ -980,6 +997,9 @@ subroutine readdata_ap(g_param,sparam,g_param_joint,g_data_ap)
  integer(4),allocatable,dimension(:)    :: srcindex  ! 2018.06.26
  real(8)       :: epfloor       ! 2018.06.26
  integer(4)    :: iflag_comp(5) ! 2018.10.04
+ integer(4)    :: ios           ! iostat for open/read check 2026.12.29 CC
+ character(50) :: fname(2)      ! amp and phase file names 2026.12.29 CC
+ character(50) :: oname         ! site name in forward ctl 2026.12.29 CC
 
  !#[1]## set
    nobs       = g_param_joint%nobs     ! same as g_param 2017.08.31
@@ -1022,19 +1042,33 @@ subroutine readdata_ap(g_param,sparam,g_param_joint,g_data_ap)
    do icomp = 1,5            ! 2018.10.04
      if ( iflag_comp(icomp) .eq. 0 ) cycle        ! 2018.10.04 read only components with iflag_comp = 1
      do i=1, nobs_s            ! 2017.07.13
-       open(1,file=g_param_joint%obsinfo(k)%ampfile(icomp,i)) ! 2018.10.04
-       open(2,file=g_param_joint%obsinfo(k)%phafile(icomp,i)) ! 2018.10.04
+!       open(1,file=g_param_joint%obsinfo(k)%ampfile(icomp,i)) ! 2018.10.04 ! commented out 2026.12.29 CC
+!       open(2,file=g_param_joint%obsinfo(k)%phafile(icomp,i)) ! 2018.10.04 ! commented out 2026.12.29 CC
+       fname(1) = adjustl(g_param_joint%obsinfo(k)%ampfile(icomp,i))      ! 2026.12.29 CC
+       fname(2) = adjustl(g_param_joint%obsinfo(k)%phafile(icomp,i))      ! 2026.12.29 CC
+       open(1,file=trim(fname(1)),status="old",iostat=ios)                 ! status="old" 2026.12.29 CC
+       if ( ios .ne. 0 ) call apfileerror("cannot open",fname(1),0)        ! 2026.12.29 CC
+       open(2,file=trim(fname(2)),status="old",iostat=ios)                 ! status="old" 2026.12.29 CC
+       if ( ios .ne. 0 ) call apfileerror("cannot open",fname(2),0)        ! 2026.12.29 CC
        !  write(*,*) "file=",g_param_joint%obsinfo(k)%ampfile(i)
        !  write(*,*) "file=",g_param_joint%obsinfo(k)%phafile(i)
        iobs1 = g_param_joint%obsinfo(k)%obsindex(1,icomp,i)   ! 2018.10.04
        iobs2 = g_param_joint%obsinfo(k)%obsindex(2,icomp,i)   ! 2018.10.04
+       !# warning when the file name does not contain the site name in forward ctl 2026.12.29 CC
+       do l=1,2                                                            ! 2026.12.29 CC
+         oname = adjustl(g_param%obsname(g_param_joint%obsinfo(k)%obsindex(l,icomp,i))) ! 2026.12.29 CC
+         if ( index(fname(l),trim(oname)) .eq. 0 ) write(*,'(a,a,a,a,a)') " WARNING: file ",trim(fname(l)),& ! 2026.12.29 CC
+         &   " does not contain the site name ",trim(oname)," of the site index in forward ctl" ! 2026.12.29 CC
+       end do                                                              ! 2026.12.29 CC
        do j=1,nfreq ! amp  ! 2018.06.26
          !   write(*,*) "j,i,k",j,i,k,"iobs=",iobs
-         read(1,*) f1,iflag(1,icomp,j,iobs1,k),dd(1,icomp,j,iobs1,k),ee(1,icomp,j,iobs1,k)!amp,2017.08.31
+         read(1,*,iostat=ios) f1,iflag(1,icomp,j,iobs1,k),dd(1,icomp,j,iobs1,k),ee(1,icomp,j,iobs1,k)!amp,2017.08.31 ! iostat 2026.12.29 CC
+         if ( ios .ne. 0 ) call apfileerror("cannot read line",fname(1),j)   ! 2026.12.29 CC
          !   write(*,'(f15.7,i5,2f15.7)') f1,iflag(1,icomp,j,iobs1,k),dd(1,icomp,j,iobs1,k),ee(1,icomp,j,iobs1,k)!amp,2017.08.31
        end do
        do j=1,nfreq ! phase ! 2018.06.26
-         read(2,*) f1,iflag(2,icomp,j,iobs2,k),dd(2,icomp,j,iobs2,k),ee(2,icomp,j,iobs2,k)!pha,2017.08.31
+         read(2,*,iostat=ios) f1,iflag(2,icomp,j,iobs2,k),dd(2,icomp,j,iobs2,k),ee(2,icomp,j,iobs2,k)!pha,2017.08.31 ! iostat 2026.12.29 CC
+         if ( ios .ne. 0 ) call apfileerror("cannot read line",fname(2),j)   ! 2026.12.29 CC
          !   write(*,'(f15.7,i5,2f15.7)') f1,iflag(2,icomp,j,iobs2,k),dd(2,icomp,j,iobs2,k),ee(2,icomp,j,iobs2,k)!pha,2017.08.31
        end do
        close(1) ; close(2) ! 2017.08.31
@@ -1266,6 +1300,22 @@ subroutine initializedatavectipper(g_param_joint,h_data_mt)
 !#################################################### checkobsindex 2026.11.25 CC
 !# check the site indices given after "!" in inversion ctl:
 !# 1 <= index <= # of sites in forward ctl, no duplication, and show the correspondence
+!######################################################### apfileerror 2026.12.29 CC
+!# stop with the file name when an ACTIVE data file cannot be opened or read  ! 2026.12.29 CC
+subroutine apfileerror(msg,fname,iline)                                       ! 2026.12.29 CC
+ implicit none                                                                ! 2026.12.29 CC
+ character(*), intent(in) :: msg, fname                                       ! 2026.12.29 CC
+ integer(4),   intent(in) :: iline  ! line number (0 for open error)          ! 2026.12.29 CC
+ if ( iline .eq. 0 ) then                                                     ! 2026.12.29 CC
+   write(*,'(a,a,a,a)') " GEGEGE ",msg," ACTIVE data file: ",trim(fname)                 ! 2026.12.29 CC
+   write(*,'(a)') " Check the file name in the inversion ctl (the file must exist)" ! 2026.12.29 CC
+ else                                                                         ! 2026.12.29 CC
+   write(*,'(a,a,a,i0,a,a)') " GEGEGE ",msg," ",iline," of ACTIVE data file: ",trim(fname)        ! 2026.12.29 CC
+   write(*,'(a)') " The file should have one line per frequency in the forward ctl" ! 2026.12.29 CC
+ end if                                                                       ! 2026.12.29 CC
+ error stop                                                                   ! 2026.12.29 CC
+end subroutine apfileerror                                                    ! 2026.12.29 CC
+
 subroutine checkobsindex(label,n,index,nfwd,obsname)
  implicit none
  character(*),  intent(in) :: label

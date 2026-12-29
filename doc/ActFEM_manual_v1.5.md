@@ -9,10 +9,10 @@
 	});
 </script>
 
-# Manual of ActFEM v1.5.1
+# Manual of ActFEM v1.5.2
 ## ACTIVE forward-inversion simulation code using FEM
 
-#### As of November 30, 2026
+#### As of December 29, 2026
 
 Takuto MINAMI
 tminami@port.kobe-u.ac.jp
@@ -350,7 +350,7 @@ Above, preparation for all the inversions are complete. The procedures for runni
 $ cd ActFEM/Joint_test/inv_act/
 $ ./run.sh
 ```
-In run.sh, you should edit the number of OpenMP threads and MPI processes corresponding to your environment.
+In run.sh, you should edit the number of OpenMP threads and MPI processes corresponding to your environment. The standard error is also written to result_inv/inv.log (`2>&1 | tee`), so error messages of the Fortran runtime (e.g., `forrtl: severe ...`) remain in the log. When the inversion stops at the beginning, look for `GEGEGE` in the log; the control files are checked when they are read (see [7.1.1](#sec7_1_1) and [7.3.1](#sec7_3_1)).
 
 The inversion demos in Joint_test/ are as follows. All of them use ebfem_inv_joint.exe (src/src_inv_joint), the homogeneous model Joint_test/structure/cond_homo.msh as the initial and reference models, the smoothest-model regularization ([`Roughness type`](#flag_roughness) = 1) and the cooling strategy for the trade-off parameter ([`1:L,2:Cl,3:Mi,4:Gr`](#flag_ialphaflag) = 2). The first input of the executable ([`ijoint`](#flag_ijoint)) selects the data: 1 for ACTIVE, 2 for MT (impedance and/or tipper) and 3 for ACTIVE + MT.
 
@@ -499,6 +499,7 @@ Mesh generation (meshgen1.exe, meshgen2.exe, mkline.exe and mkface.exe in src/sr
   ```
 - Labels are free text; the items are read in the fixed order shown in [7.1.2](#sec7_1_2). Do not add or remove lines, except for the lines that depend on flags (e.g., `UTM zone` only for `iflag_map = 2`) or on the number of items (topography files, frequencies, observatories, sources).
 - Do not insert blank lines.
+- **The numbers of items must agree with the lines given.** Because the items are read in order, a wrong `# of observatory` shifts all the following items. The programs stop with `GEGEGE` when the coordinates of an observatory cannot be read (`# of observatory` larger than the number of Name/xyz pairs), when `ixyflg` cannot be read or is not 0, 1 or 2 (`# of observatory` smaller than the number of pairs), or when `# of sources` cannot be read or is less than 1 (checked in `readparam`, src/common/m_param.f90).
 - File names and folder names are read as `character(50)`. Keep each path within 50 characters (relative paths are recommended).
 - Lengths and coordinates are in [km]. x is eastward, y is northward and z is upward (see [2](#Coordinate_system)). When lon/lat input is used, it is converted to x, y with the origin given by `lonlatorigin`.
 - **The z (third value) of observatories and source points is the height [km] relative to the ground surface, not the elevation**, for both input formats ([`lonlat(1),xyz (2)`](#flag_lonlatflag) = 1: lon lat z, = 2: x y z). For example, -0.001 means 1 m below the ground surface and 0.1 means 100 m above it. Each program interpolates the elevation of the ground surface z_surface(x, y) from the 2-D surface mesh with topography and uses z_surface(x, y) + z as the absolute z: calzobsr (src/common/calzobsr.f90) in mesh generation (meshgen2.exe), PREPZSRCOBS in ACTIVE forward modelling (src/solver/n_ebfem_bxyz.f90) and the inversion (src/src_inv_joint/n_inv_joint.f90), and PREPZOBSMT in MT forward modelling and the inversion. The converted absolute z is shown in the log (e.g., `z=    -0.00100 ->     1.28612 [km]` for site A02 in Joint_test/fwd_active/, whose ground surface is at about 1.287 km). When [itopofile](#flag_itopofile) = 0, the ground surface is at z = 0, so the given z is equal to the absolute z.
@@ -700,6 +701,7 @@ The inversion control file is read by `READPARAJOINTINV` (src/src_inv_joint/m_pa
 - In the lines of data files, the site index (columns 21-25) is followed by the file name, e.g., `MT1 impedance      !   1 ../fwd_3DMT/result/MT1_MT_imp.dat`. The site index refers to the site in the forward control file (active.ctl or mt.ctl); the sites used in the inversion can be any subset of them, in any order (see [4.5](#sec4_5)).
 - The lines of the model block division (item 25-26) have no label; each value is written from column 1 in its own line.
 - The ACTIVE items (12-15) are read only for [ijoint](#flag_ijoint) = 1 or 3, and the MT items (16-23) only for [ijoint](#flag_ijoint) = 2 or 3.
+- Checks of the ACTIVE items (the program stops with `GEGEGE`): `# of srces for inv` must be 1 - nsource (`# of sources` in active.ctl); each `index of source` must be 1 - nsource and must not be duplicated, which also detects a missing source block (the next line is read as the source index); `# of obesrvatories` must be 1 - nobs; the site index must be 1 - nobs and must not be duplicated; every amplitude / phase file must exist and have one line per frequency of active.ctl (the file name is shown when it cannot be opened or read). When a file name does not contain the name of the site of its site index in active.ctl, a `WARNING` is shown but the inversion continues.
 
 #### 7.3.2 Items <a id="sec7_3_2"></a>
 | # | Label (example) | Condition | Description |
